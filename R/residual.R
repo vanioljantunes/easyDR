@@ -23,6 +23,8 @@
 #' @param studlab `FALSE`, the default, leaves the study names off. `TRUE`
 #'   writes each study's name once per panel, beside its highest-dose
 #'   residual, so a point far from zero can be traced to its study.
+#' @param xlim the dose axis range, such as `xlim = c(148, 740)`. The default
+#'   spans the non-reference doses, which start above the lowest dose.
 #' @param filetype,path,file.name,width,height where to save the figure, as
 #'   in [easydr_curve()].
 #'
@@ -41,7 +43,7 @@
 #' }
 #' @export
 easydr_residual <- function(x, shapes = x$shape$name, main = NULL,
-                            smooth = TRUE, studlab = FALSE,
+                            smooth = TRUE, studlab = FALSE, xlim = NULL,
                             filetype = c("png", "pdf", "tiff"),
                             path = NULL, file.name = NULL,
                             width = NULL, height = NULL) {
@@ -114,11 +116,12 @@ easydr_residual <- function(x, shapes = x$shape$name, main = NULL,
       ggplot2::aes(x = .data$dose, y = .data$residual, label = .data$studlab, hjust = .data$hj),
       vjust = -0.6, size = 2.4, colour = "grey25")
   }
-  # Up to three across; four sit as two by two. facet_wrap keeps its default
-  # fixed scales, so every panel shares the same x and y axes.
+  if (!is.null(xlim)) p <- p + ggplot2::coord_cartesian(xlim = xlim)
+  # Up to three across; four sit as two by two. Fixed scales, so every panel
+  # shares the same x and y axes, and each panel prints its own tick labels.
   k <- nlevels(rows$panel)
   ncol <- if (!many) 1L else if (k <= 3L) k else min(3L, ceiling(k / 2))
-  if (many) p <- p + ggplot2::facet_wrap(~ panel, ncol = ncol)
+  if (many) p <- p + ggplot2::facet_wrap(~ panel, ncol = ncol, axes = "all", axis.labels = "all")
 
   spec <- dr_file_spec(file.name, filetype, path, width, height,
                        what = "easydr_residual()")

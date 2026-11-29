@@ -24,7 +24,7 @@ test_that("easydr_residual rejects an empty shapes argument", {
 test_that("easydr_residual labels the studies on request", {
   f <- suppressMessages(easydr(alcohol_cvd, sm = "RR", shape = "rcs"))
   tmp <- tempdir()
-  r <- easydr_residual(f, shapes = c("rcs", "linear"), studlab = TRUE,
+  r <- easydr_residual(f, shapes = c("rcs", "linear"), studlab = TRUE, xlim = c(0, 60),
                        file.name = "res-lab", path = tmp)
   expect_true(file.exists(file.path(tmp, "res-lab.png")))
   expect_true(all(c("studlab", "residual") %in% names(r)))
