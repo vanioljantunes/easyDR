@@ -28,10 +28,20 @@ test_that("the subtitle reports the tests as p values only", {
   expect_match(txt, "Q test p")
   expect_match(txt, "Non-linearity p")
   expect_match(txt, "Deviance p")
-  expect_match(txt, "Restricted cubic spline")
+  expect_match(txt, "^Two-stage restricted cubic spline")
   expect_match(txt, "studies")
   expect_match(txt, "\u00b7")
   expect_false(grepl("X2 =|deviance =|I-squared", txt))
+})
+
+test_that("a one-stage curve names its stage and reports no I2", {
+  x   <- fit_rcs()
+  x1  <- suppressWarnings(easyDR:::dr_refit_with(x, list(proc = "1stage")))
+  tok <- easyDR:::dr_curve_subtitle_tokens(x1)
+  txt <- paste(unlist(lapply(tok, function(g)
+    vapply(g, `[[`, character(1), "text"))), collapse = " ")
+  expect_match(txt, "^One-stage restricted cubic spline")
+  expect_false(grepl("I\u00b2|Q test", txt))
 })
 
 test_that("a curve's headline per increment is the linear trend of its studies", {

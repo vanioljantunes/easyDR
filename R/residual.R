@@ -126,12 +126,14 @@ easydr_residual <- function(x, shapes = x$shape$name, main = NULL,
   spec <- dr_file_spec(file.name, filetype, path, width, height,
                        what = "easydr_residual()")
   nrow <- ceiling(nlevels(rows$panel) / ncol)
-  title_in <- if (is.null(main)) 0 else 1.9 * 12 / 72
+  stage_g  <- dr_stage_grob(x)
+  title_in <- (if (is.null(main)) 0 else 1.9 * 12 / 72) +
+    dr_height_in(attr(stage_g, "height"))
   size <- dr_fig_size(if (many) 3.4 * ncol + 0.6 else 6.5,
                       3.1 * nrow + 0.6 + title_in)
   con <- dr_begin_file(spec, size[["width"]], size[["height"]])
   on.exit(dr_end_file(con), add = TRUE)
-  dr_draw_stack(p, NULL, title = main, title_hjust = 0.5)
+  dr_draw_stack(p, NULL, title = main, title_hjust = 0.5, subtitle = stage_g)
 
   invisible(rows[, c("shape", "studlab", "dose", "residual")])
 }

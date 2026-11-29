@@ -129,6 +129,7 @@ dr_loo_plot <- function(out, object, main = NULL, xlab = NULL, ylab = NULL,
                      dr_fmt_p(dr_sens_stat(full_fit$gof, "available", "p"))),
     "Adjusted R\u00b2" = c(r2f(tab$r2adj),
                       r2f(dr_sens_stat(full_fit$gof, "available", "r2adj")))))
+  if (dr_one_stage(object)) right_cols[["I\u00b2"]] <- NULL
 
   p_left  <- dr_text_panel(left_cols, c(FALSE, FALSE), ypos = ypos,
                            face = face, header_y = hdr_y, ylim = ylim,
@@ -188,7 +189,9 @@ dr_loo_plot <- function(out, object, main = NULL, xlab = NULL, ylab = NULL,
 
   spec <- dr_file_spec(file.name, filetype, path, width, height,
                        what = "easydr_loo()")
-  title_in <- if (is.null(main)) 0 else 1.9 * 12 / 72
+  stage_g  <- dr_stage_grob(object)
+  title_in <- (if (is.null(main)) 0 else 1.9 * 12 / 72) +
+    dr_height_in(attr(stage_g, "height"))
   side     <- position %in% c("left", "right")
   if (side) {
     w_in <- 6.2 + fw_in + 0.3
@@ -203,16 +206,17 @@ dr_loo_plot <- function(out, object, main = NULL, xlab = NULL, ylab = NULL,
   fh <- grid::unit(fh_in, "in")
   fwu <- grid::unit(fw_in, "in")
   g <- switch(position,
-    top = dr_draw_stack(p, NULL, title = main, footer = fg, footer_h = fh),
+    top = dr_draw_stack(p, NULL, title = main, footer = fg, footer_h = fh,
+                        subtitle = stage_g),
     bottom = dr_draw_stack(gridExtra::arrangeGrob(
       grobs = list(fg, ggplot2::ggplotGrob(p)), ncol = 1,
       heights = grid::unit.c(fh + grid::unit(10, "pt"),
-                             grid::unit(1, "null"))), NULL, title = main),
+                             grid::unit(1, "null"))), NULL, title = main, subtitle = stage_g),
     left = dr_draw_stack(gridExtra::arrangeGrob(
       grobs = list(ggplot2::ggplotGrob(p), fg), ncol = 2,
-      widths = grid::unit.c(grid::unit(1, "null"), fwu)), NULL, title = main),
+      widths = grid::unit.c(grid::unit(1, "null"), fwu)), NULL, title = main, subtitle = stage_g),
     right = dr_draw_stack(gridExtra::arrangeGrob(
       grobs = list(fg, ggplot2::ggplotGrob(p)), ncol = 2,
-      widths = grid::unit.c(fwu, grid::unit(1, "null"))), NULL, title = main))
+      widths = grid::unit.c(fwu, grid::unit(1, "null"))), NULL, title = main, subtitle = stage_g))
   invisible(list(table = tab, curves = curves, grob = g))
 }

@@ -126,10 +126,11 @@ easydr_funnel <- function(x, at = NULL, main = NULL, xlab = NULL, ylab = NULL,
     # A curve has no single step, so its points are the dose against the
     # reference.
     paste0(dr_num_lab(at_v), " vs ", dr_num_lab(x$reference$curve), " ", unit)
-  } else if (length(at_v) == 1L) {
+  } else if (length(at_v) == 1L && !is.na(at_v)) {
     paste0("per ", dr_num_lab(at_v), " ", dr_unit_one(unit, at_v), " increase")
   } else {
-    e$label
+    # A linear fit stores no step (at is NA): its own label names it.
+    paste0(tolower(substring(e$label, 1, 1)), substring(e$label, 2))
   }
   if (is.null(xlab)) xlab <- paste0("Effect estimate (", cmp, ")")
   if (is.null(ylab)) ylab <- "Standard error"
@@ -232,7 +233,7 @@ easydr_funnel <- function(x, at = NULL, main = NULL, xlab = NULL, ylab = NULL,
   # Header: the title on the left, the number of studies on the right, the
   # comparison and the caveats under them; the legend, the panel, and
   # Egger's test the only thing under it.
-  hdr   <- dr_funnel_header(main, paste0(eg$k, " studies"), note)
+  hdr   <- dr_funnel_header(main, paste0(dr_stage_label(x), " \u00b7 ", eg$k, " studies"), note)
   tab_g <- if (identical(table, "vertical")) dr_funnel_table(stats_df, table) else NULL
   tg    <- if (is.null(tab_g)) dr_egger_cards(stats_df) else dr_funnel_footer(tab_g)
 

@@ -121,13 +121,15 @@ dr_overlay_table <- function(df, style, best = integer(0), note = NULL,
 #' Draw an overlay with its table underneath, and save it if asked
 #' @keywords internal
 #' @noRd
-dr_overlay_draw <- function(p, tg, main, foot, spec) {
+dr_overlay_draw <- function(p, tg, main, foot, spec, x) {
   # A width asked for is kept unless the table under the panel needs more:
   # a table cut at both edges shows nothing.
   if (!is.null(spec) && !is.null(spec$width) && !is.null(tg)) {
     spec$width <- max(spec$width, dr_grob_width_in(tg) + 0.4)
   }
-  title_in <- if (is.null(main)) 0 else 1.9 * 12 / 72
+  stage_g  <- dr_stage_grob(x)
+  title_in <- (if (is.null(main)) 0 else 1.9 * 12 / 72) +
+    dr_height_in(attr(stage_g, "height"))
   w_in <- max(7.6, dr_grob_width_in(tg) + 0.5)
   panel_in <- min(max(0.46 * w_in, 3.2), 4.6)
   if (is.null(tg)) {
@@ -140,7 +142,7 @@ dr_overlay_draw <- function(p, tg, main, foot, spec) {
     con <- dr_begin_file(spec, size[["width"]], size[["height"]])
     on.exit(dr_end_file(con), add = TRUE)
     return(invisible(dr_draw_stack(p, NULL, title = main, footer = foot,
-                                   title_hjust = 0.5)))
+                                   title_hjust = 0.5, subtitle = stage_g)))
   }
   # The table sits flush under the panel at its own height. Padding here
   # would open a band of white between the two; the few points kept are
@@ -150,7 +152,7 @@ dr_overlay_draw <- function(p, tg, main, foot, spec) {
   con <- dr_begin_file(spec, size[["width"]], size[["height"]])
   on.exit(dr_end_file(con), add = TRUE)
   invisible(dr_draw_stack(p, NULL, title = main, footer = tg, footer_h = th,
-                          title_hjust = 0.5))
+                          title_hjust = 0.5, subtitle = stage_g))
 }
 
 #' Fit the candidate shapes and compare them
@@ -259,7 +261,7 @@ easydr_compare_shapes <- function(x,
     } else NULL
     spec <- dr_file_spec(file.name, filetype, path, width, height,
                          what = "easydr_compare_shapes()")
-    dr_overlay_draw(p, tg, main, foot, spec)
+    dr_overlay_draw(p, tg, main, foot, spec, x)
   }
 
   structure(list(table = tab, fits = fits, failed = failed,
@@ -421,7 +423,7 @@ easydr_knot_sensitivity <- function(x,
     } else NULL
     spec <- dr_file_spec(file.name, filetype, path, width, height,
                          what = "easydr_knot_sensitivity()")
-    dr_overlay_draw(p, tg, main, foot, spec)
+    dr_overlay_draw(p, tg, main, foot, spec, x)
   }
 
   structure(list(table = tab, fits = fits, knots = sets[ok],

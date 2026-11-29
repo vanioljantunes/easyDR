@@ -515,8 +515,7 @@ dr_curve_subtitle_tokens <- function(x, at = NULL, digits = 3, wald = TRUE,
   is_pt <- fr$type %in% "ir"
   nm <- sub(",.*$", "", x$shape$label)
   nm <- sub(" in dose$", "", nm)
-  nm <- paste0(toupper(substring(nm, 1, 1)), substring(nm, 2))
-  info <- c(paste(nm, "dose\u2013response meta-analysis"),
+  info <- c(paste(dr_stage_label(x), nm, "dose\u2013response meta-analysis"),
             paste(x$counts$studies, "studies"),
             if (any(!is_pt) && all(is.finite(fr$n[!is_pt])))
               paste(big(sum(fr$n[!is_pt])), "participants"),
@@ -526,7 +525,9 @@ dr_curve_subtitle_tokens <- function(x, at = NULL, digits = 3, wald = TRUE,
   hl <- dr_curve_headline(x, at, digits)
 
   het  <- x$heterogeneity
-  perf <- if (isTRUE(het$estimable)) {
+  perf <- if (dr_one_stage(x)) {
+    list()
+  } else if (isTRUE(het$estimable)) {
     list(list("I\u00b2 =", sprintf("%.1f%%", het$i2)), list("Q test", pv(het$p)))
   } else {
     list("I\u00b2 not estimable")
@@ -1307,5 +1308,6 @@ dr_subgroup_summary <- function(x, at = NULL, digits = 3) {
     f <- fits[[lv]]
     out[[lv]] <- c(eff(f), het(f), dev(f), r2(f))
   }
+  if (all(vapply(fits, dr_one_stage, logical(1)))) out <- out[-2L, , drop = FALSE]
   out
 }

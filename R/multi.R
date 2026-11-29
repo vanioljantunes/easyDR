@@ -389,7 +389,9 @@ dr_curve_multi <- function(x, mult.curves = FALSE, curve.panels = NULL,
   # title take their own measured space on top of that.
   spec <- dr_file_spec(file.name, filetype, path, width, height,
                        what = "easydr_curve(mult.curves = TRUE)")
-  title_in <- if (is.null(main)) 0 else 1.9 * 12 / 72
+  stage_g  <- dr_stage_grob(fits[[1L]])
+  title_in <- (if (is.null(main)) 0 else 1.9 * 12 / 72) +
+    dr_height_in(attr(stage_g, "height"))
   foot_in  <- dr_footer_in(foot, fs)
   w_in     <- max(3.6 * grid_spec$ncol, dr_grob_width_in(tg) + 0.5)
   size <- dr_fig_size(w_in, 2.9 * grid_spec$nrow + title_in + foot_in + 0.2,
@@ -398,10 +400,12 @@ dr_curve_multi <- function(x, mult.curves = FALSE, curve.panels = NULL,
   on.exit(dr_end_file(con), add = TRUE)
 
   if (is.null(fs)) {
-    dr_draw_stack(body, NULL, title = main, footer = foot, title_hjust = 0.5)
+    dr_draw_stack(body, NULL, title = main, footer = foot, title_hjust = 0.5,
+                  subtitle = stage_g)
   } else {
     dr_draw_stack(body, NULL, title = main, footer = fs$grob,
-                  footer_h = fs$height, title_hjust = 0.5)
+                  footer_h = fs$height, title_hjust = 0.5,
+                  subtitle = stage_g)
   }
   invisible(list(shapes = panels, table = dr_multi_table(x, digits),
                  layout = grid_spec))

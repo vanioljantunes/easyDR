@@ -397,7 +397,9 @@ easydr_forest <- function(x, at = "per.unit", increment = 1, main = NULL, xlab =
                             width = max(40L, floor(total_w / 0.068))))
   }
   foot_in  <- if (is.null(legend)) 0 else (1.35 * 9 * length(legend) + 8) / 72
-  title_in <- if (is.null(main)) 0 else 1.9 * 12 / 72
+  stage_g  <- dr_stage_grob(x)
+  title_in <- (if (is.null(main)) 0 else 1.9 * 12 / 72) +
+    dr_height_in(attr(stage_g, "height"))
 
   # The forest is the one figure whose size is exact rather than estimated:
   # the panels are in inches already and the rows have a fixed height, so the
@@ -410,6 +412,7 @@ easydr_forest <- function(x, at = "per.unit", increment = 1, main = NULL, xlab =
   on.exit(dr_end_file(con), add = TRUE)
 
   g <- dr_draw_stack(body, body_h, title = main, footer = legend,
+                     subtitle = stage_g,
                      body_w = grid::unit(total_w, "inches"))
 
   # The composite has a fixed width, so the caller is told what it is: a

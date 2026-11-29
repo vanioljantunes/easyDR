@@ -496,6 +496,27 @@ dr_grob_height <- function(g, pad = 26) {
   grid::unit(h + pad, "points")
 }
 
+#' The pooling stage of a fit, as every figure names it first
+#' @keywords internal
+#' @noRd
+dr_stage_label <- function(x) {
+  if (identical(x$provenance$proc, "1stage")) "One-stage" else "Two-stage"
+}
+
+#' One-stage fits have no between-study Q, so no figure reports an I2 for them
+#' @keywords internal
+#' @noRd
+dr_one_stage <- function(x) identical(x$provenance$proc, "1stage")
+
+#' The stage line drawn under a figure's title
+#' @keywords internal
+#' @noRd
+dr_stage_grob <- function(x) {
+  dr_subtitle_grob(list(list(list(
+    text = paste(dr_stage_label(x), "dose\u2013response meta-analysis")))),
+    size = 9, col = "grey35")
+}
+
 #' Stack a title, a body and an optional footer, and draw them
 #'
 #' A forest has a fixed height per row, so its composite is centred in the
