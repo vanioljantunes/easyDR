@@ -37,7 +37,7 @@ dr_entry <- function(kind, data, call, roles_args, sm, method.tau, proc,
   prep  <- dr_prepare(data, roles, sm)
   shp   <- dr_shape(shape, prep$frame$dose, knots = knots, powers = powers,
                     ed50 = ed50, steepness = steepness,
-                    studies = prep$frame$studlab)
+                    studies = prep$frame$studlab, proc = proc)
   prep  <- dr_drop_thin(prep, shp, proc)
   # A shape with a parameter that is not linear in the model, which is the
   # Emax family and a fractional polynomial with no powers given, is resolved

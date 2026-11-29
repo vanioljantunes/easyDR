@@ -303,7 +303,8 @@ easydr_metareg <- function(object, mods, data = NULL, level = NULL) {
                       "bin"
                     })
   prep <- dr_prepare(data, roles, inh$sm)
-  shp  <- dr_shape(inh$shape, prep$frame$dose, studies = prep$frame$studlab)
+  shp  <- dr_shape(inh$shape, prep$frame$dose, studies = prep$frame$studlab,
+                   proc = inh$proc)
 
   # The covariates are study-level, so they ride on every row of their study.
   # The engine takes them from the data frame it is handed.

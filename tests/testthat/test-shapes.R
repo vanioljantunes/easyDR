@@ -84,6 +84,16 @@ test_that("V14 refuses a shape no study can inform", {
   expect_match(err, "does not substitute one shape for another")
 })
 
+test_that("V14 does not bind one stage: two-dose studies fit an rcs together", {
+  tab <- crc_table()
+  keep <- unlist(lapply(split(seq_len(nrow(tab)), tab$studlab),
+                        function(i) i[1:2]))
+  two <- tab[sort(keep), ]
+  fit <- easydrbin(two, sm = "IRR", shape = "rcs", proc = "1stage")
+  expect_identical(fit$shape$name, "rcs")
+  expect_equal(length(unique(two$studlab)), length(unique(fit$data$studlab)))
+})
+
 test_that("V15 refuses more terms than the studies can support", {
   tab <- crc_table()
   two_studies <- tab[tab$studlab %in% unique(tab$studlab)[1:2], ]

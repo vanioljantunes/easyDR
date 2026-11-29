@@ -12,7 +12,8 @@
 #' @keywords internal
 #' @noRd
 dr_shape <- function(shape, dose, knots = NULL, powers = NULL,
-                     ed50 = NULL, steepness = NULL, studies = NULL) {
+                     ed50 = NULL, steepness = NULL, studies = NULL,
+                     proc = "2stage") {
   # An already-resolved shape passes straight through, keeping the parameters it
   # was fitted with. That is what lets a sensitivity refit carry the full fit's
   # knots instead of re-deriving them from a subset, which would silently change
@@ -20,7 +21,7 @@ dr_shape <- function(shape, dose, knots = NULL, powers = NULL,
   # run against the subset, so a refit the shape no longer suits fails with a
   # reason rather than quietly fitting something else.
   if (dr_is_shape(shape)) {
-    dr_check_shape(shape, dose, studies)
+    dr_check_shape(shape, dose, studies, proc)
     return(shape)
   }
   shape <- match.arg(shape, c("linear", "rcs", "fp", "quadratic", "cubic",
@@ -34,7 +35,7 @@ dr_shape <- function(shape, dose, knots = NULL, powers = NULL,
                 fp        = dr_shape_fp(dose, powers),
                 emax             = dr_shape_emax(dose, ed50, steepness),
                 hyperbolic_emax  = dr_shape_hyperbolic_emax(dose, ed50))
-  dr_check_shape(out, dose, studies)
+  dr_check_shape(out, dose, studies, proc)
   out
 }
 
@@ -299,14 +300,17 @@ dr_shape_fp <- function(dose, powers) {
 #' Rules V14, V15 and V17: can this shape be estimated from this data
 #' @keywords internal
 #' @noRd
-dr_check_shape <- function(shape, dose, studies) {
+dr_check_shape <- function(shape, dose, studies, proc = "2stage") {
   if (identical(shape$name, "linear")) return(invisible(TRUE))
 
   if (!is.null(studies)) {
     # V14: some study must carry enough distinct doses to inform the shape.
+    # One stage pools every contrast in one model, so studies with two doses
+    # inform the curve together through where they sit on the dose axis
+    # (Crippa 2019); the rule binds the two-stage fit only.
     levels_per_study <- tapply(dose, studies, function(x) length(unique(x)))
     best <- max(levels_per_study)
-    if (best < shape$min_levels) {
+    if (!identical(proc, "1stage") && best < shape$min_levels) {
       stop("easydr: ", shape$label, " needs a study with at least ",
            shape$min_levels, " distinct dose levels. The best any study offers ",
            "is ", best, ". Choose a simpler shape, or report the linear fit. ",
