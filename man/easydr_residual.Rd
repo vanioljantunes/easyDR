@@ -9,6 +9,7 @@ easydr_residual(
   shapes = x$shape$name,
   main = NULL,
   smooth = TRUE,
+  studlab = FALSE,
   filetype = c("png", "pdf", "tiff"),
   path = NULL,
   file.name = NULL,
@@ -29,6 +30,10 @@ name of the data \code{x} was fitted to. \code{FALSE} draws none.}
 
 \item{smooth}{\code{TRUE}, the default, adds a lowess line through the
 residuals of each panel.}
+
+\item{studlab}{\code{FALSE}, the default, leaves the study names off. \code{TRUE}
+writes each study's name once per panel, beside its highest-dose
+residual, so a point far from zero can be traced to its study.}
 
 \item{filetype, path, file.name, width, height}{where to save the figure, as
 in \code{\link[=easydr_curve]{easydr_curve()}}.}

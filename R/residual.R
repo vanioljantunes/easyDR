@@ -20,6 +20,9 @@
 #'   name of the data `x` was fitted to. `FALSE` draws none.
 #' @param smooth `TRUE`, the default, adds a lowess line through the
 #'   residuals of each panel.
+#' @param studlab `FALSE`, the default, leaves the study names off. `TRUE`
+#'   writes each study's name once per panel, beside its highest-dose
+#'   residual, so a point far from zero can be traced to its study.
 #' @param filetype,path,file.name,width,height where to save the figure, as
 #'   in [easydr_curve()].
 #'
@@ -38,7 +41,7 @@
 #' }
 #' @export
 easydr_residual <- function(x, shapes = x$shape$name, main = NULL,
-                            smooth = TRUE,
+                            smooth = TRUE, studlab = FALSE,
                             filetype = c("png", "pdf", "tiff"),
                             path = NULL, file.name = NULL,
                             width = NULL, height = NULL) {
@@ -100,7 +103,19 @@ easydr_residual <- function(x, shapes = x$shape$name, main = NULL,
       p <- p + ggplot2::geom_line(data = sm, linewidth = 0.9, colour = "black")
     }
   }
-  # Up to three across; four sit as two by two.
+  if (isTRUE(studlab)) {
+    # As in easydr_curve(): one label per study and panel at its highest dose,
+    # written to the left of points on the right half so names stay inside.
+    lab <- do.call(rbind, lapply(split(rows, list(rows$panel, rows$studlab), drop = TRUE),
+                                 function(d) d[which.max(d$dose), , drop = FALSE]))
+    lab$hj <- ifelse(lab$dose > mean(range(rows$dose)), 1.1, -0.1)
+    p <- p + ggplot2::geom_text(
+      data = lab, inherit.aes = FALSE,
+      ggplot2::aes(x = .data$dose, y = .data$residual, label = .data$studlab, hjust = .data$hj),
+      vjust = -0.6, size = 2.4, colour = "grey25")
+  }
+  # Up to three across; four sit as two by two. facet_wrap keeps its default
+  # fixed scales, so every panel shares the same x and y axes.
   k <- nlevels(rows$panel)
   ncol <- if (!many) 1L else if (k <= 3L) k else min(3L, ceiling(k / 2))
   if (many) p <- p + ggplot2::facet_wrap(~ panel, ncol = ncol)
