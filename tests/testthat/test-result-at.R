@@ -34,7 +34,6 @@ test_that("the funnel table lies across and is headed Summary", {
   f <- easydr(alcohol_cvd, sm = "RR", shape = "linear", dose.unit = "g/day")
   out <- withr::with_tempdir(easydr_funnel(f, file.name = "fun", path = ".",
                                            filetype = "png"))
-  expect_identical(formals(easydr_funnel)$table, "horizontal")
   tab <- data.frame(Statistic = c("Number of studies", "p value"),
                     Value = c("6", "0.5"))
   g <- easyDR:::dr_summary_grob(tab, "horizontal")

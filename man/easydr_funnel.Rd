@@ -14,7 +14,8 @@ easydr_funnel(
   shade = c("grey96", "grey90", "grey83"),
   labels = FALSE,
   digits = 4,
-  table = "horizontal",
+  min.studies = 10L,
+  ref.shape = TRUE,
   filetype = c("png", "pdf", "tiff"),
   path = NULL,
   file.name = NULL,
@@ -25,9 +26,9 @@ easydr_funnel(
 \arguments{
 \item{x}{a fitted result from \code{\link[=easydr]{easydr()}}.}
 
-\item{at}{what each study reports. \code{NULL} (the default) uses the
-\code{result.at} given to \code{\link[=easydr]{easydr()}}; one number (an increment of dose) or
-\code{c(numerator, denominator)} overrides it.}
+\item{at}{the doses to draw a funnel for, each against the reference, such
+as \code{at = c(2, 4, 6)}. \code{NULL} (the default) uses the doses the fit
+reports.}
 
 \item{main}{plot title. \code{NULL} writes one; \code{FALSE} draws none.}
 
@@ -44,9 +45,11 @@ not swamp the points.}
 
 \item{digits}{digits for the table under the plot.}
 
-\item{table}{\code{"horizontal"} (the default) puts the statistics across the
-top of the table under the funnel, \code{"vertical"} puts them down its first
-column. Either way the table is headed "Egger's regression test".}
+\item{min.studies}{the fewest studies a dose needs for Egger's test, 10 by
+default (Sterne, 2011).}
+
+\item{ref.shape}{\code{TRUE}, the default, gives each study's reference dose its
+own point shape, as \code{\link[=easydr_curve]{easydr_curve()}} does.}
 
 \item{filetype}{the format a saved figure is written in: \code{"png"} (the
 default), \code{"pdf"} or \code{"tiff"}. Only used when \code{file.name} is given.}
@@ -62,9 +65,10 @@ is missing.}
 easyDR measure the figure and choose a size that fits it.}
 }
 \value{
-Invisibly, a list with the plotted \code{table} and \code{egger}: the
-intercept with its standard error, \code{t}, \code{df} and \code{p}, the number of
-studies, and whether that number makes the test underpowered.
+Invisibly, a list with \code{table}, one row per dose: the dose, the
+number of studies inside their range, and Egger's intercept, standard
+error, \code{t} and \code{p} where tested; \code{egger}, the full test per dose;
+\code{studies}, the plotted points per dose; and the drawn \code{grob}.
 }
 \description{
 Each study's dose-response trend against its standard error, with the pooled
@@ -89,16 +93,29 @@ cannot say why. Publication bias produces that pattern, and so do real
 differences between small and large studies, poorer methods in the smaller
 ones, and chance. Below about ten studies the test has little power and a
 null result means almost nothing. The figure prints that warning.
+}
 
-A curve has no single trend, so for a shape with more than one term the
-comparison is the predicted effect at one dose, named on the axis.
+\section{One funnel per dose}{
+
+A curve has no single trend, so the funnel is drawn once per dose, each
+panel the studies' own contrasts at that dose against the reference, side
+by side above one table. By default the doses are the ones \code{\link[=easydr]{easydr()}}
+reports, on the 25th, 50th and 75th percentiles of the doses above the
+reference; \code{at} names others.
+
+A study enters a dose only when that dose lies inside its own dose range.
+Beyond its highest dose a study's curve is an extrapolation, and its
+standard error grows without limit, which would stretch the funnel and
+hide every other study. Egger's test needs \code{min.studies} studies (10 by
+default); a dose with fewer is drawn but not tested, and the note under
+the table says which.
 }
 
 \examples{
 easydr.object <- easydr(alcohol_cancer, sm = "RR", shape = "linear",
                         dose.unit = "g/day")
-f <- easydr_funnel(easydr.object, labels = TRUE)
-f$egger
+f <- easydr_funnel(easydr.object, min.studies = 5)
+f$table
 
 }
 \references{

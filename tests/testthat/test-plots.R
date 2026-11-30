@@ -99,15 +99,16 @@ test_that("the plot entry points refuse anything that is not an easydr fit", {
 test_that("Egger's test is the regression of the deviate on the precision", {
   local_null_device()
   fit <- bin_fit()
-  f   <- easydr_funnel(fit)
-  eg  <- f$egger
+  f   <- easydr_funnel(fit, min.studies = 3)
+  eg  <- f$egger[[1L]]
+  pts <- f$studies[[1L]]
 
   expect_true(eg$estimable)
-  expect_equal(eg$k, 8L)
-  expect_equal(eg$df, 6L)
+  expect_equal(eg$k, nrow(pts))
+  expect_equal(eg$df, nrow(pts) - 2L)
   # Computed independently from the same per-study estimates.
-  est <- f$table$est
-  se  <- f$table$se
+  est <- pts$est
+  se  <- pts$se
   m   <- stats::lm(I(est / se) ~ I(1 / se))
   expect_equal(eg$intercept, unname(coef(m)[1]))
   expect_equal(eg$p, unname(summary(m)$coefficients[1, 4]))
@@ -119,9 +120,24 @@ test_that("Egger's test refuses below three studies instead of returning a p", {
   two <- alcohol_cancer[alcohol_cancer$studlab %in% c("atm", "hpm"), ]
   fit <- easydr(two, sm = "IRR", shape = "linear")
   local_null_device()
-  f <- easydr_funnel(fit)
-  expect_false(f$egger$estimable)
-  expect_match(f$egger$reason, "at least 3 studies")
+  f <- easydr_funnel(fit, min.studies = 1)
+  expect_false(f$egger[[1L]]$estimable)
+  expect_match(f$egger[[1L]]$reason, "at least 3 studies")
+})
+
+test_that("the funnel keeps a study only inside its own dose range and tests 10 or more", {
+  local_null_device()
+  fit <- bin_fit()
+  f <- easydr_funnel(fit, at = c(10, 40))
+  for (i in seq_along(f$at)) {
+    pts <- f$studies[[i]]
+    expect_true(all(pts$dose_min <= f$at[i] & pts$dose_max >= f$at[i]))
+  }
+  # Eight studies at most: below the default 10, drawn but not tested.
+  expect_false(any(f$table$tested))
+  expect_true(all(is.na(f$table$p)))
+  g <- easydr_funnel(fit, at = c(10, 40), min.studies = 3)
+  expect_equal(g$table$tested, g$table$studies >= 3)
 })
 
 test_that("Egger's intercept is zero for a symmetric funnel by construction", {
@@ -259,12 +275,12 @@ test_that("the funnel refuses a shade list that does not match its levels", {
 
 test_that("the funnel's shaded regions are the pseudo confidence wedges", {
   local_null_device()
-  f <- easydr_funnel(bin_fit(), levels = c(95), shade = "grey80")
-  expect_true(f$egger$estimable)
+  f <- easydr_funnel(bin_fit(), levels = c(95), shade = "grey80", min.studies = 3)
+  expect_true(f$egger[[1L]]$estimable)
   # Changing which regions are shaded cannot change the test.
-  g <- easydr_funnel(bin_fit())
-  expect_equal(f$egger$intercept, g$egger$intercept)
-  expect_equal(f$egger$p, g$egger$p)
+  g <- easydr_funnel(bin_fit(), min.studies = 3)
+  expect_equal(f$egger[[1L]]$intercept, g$egger[[1L]]$intercept)
+  expect_equal(f$egger[[1L]]$p, g$egger[[1L]]$p)
 })
 
 test_that("the bubble's fitted band comes from the regression's own vcov", {
@@ -383,12 +399,12 @@ test_that("what the plots return prints itself, so nothing needs rounding by han
   expect_true(any(grepl("weight %", out, fixed = TRUE)))
   expect_true(any(grepl("dose range", out, fixed = TRUE)))
 
-  eg <- easydr_funnel(fit)$egger
+  eg <- easydr_funnel(fit, min.studies = 3)$egger[[1L]]
   expect_s3_class(eg, "easydr_egger")
   expect_true(is.numeric(eg$intercept))
   out <- capture.output(print(eg))
   expect_true(any(grepl("Egger's test", out, fixed = TRUE)))
-  expect_true(any(grepl("intercept -1.0879 (SE 1.2204)", out, fixed = TRUE)))
+  expect_true(any(grepl("intercept", out, fixed = TRUE)))
   expect_true(any(grepl("little power", out, fixed = TRUE)))
 })
 

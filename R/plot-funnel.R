@@ -21,17 +21,25 @@
 #' ones, and chance. Below about ten studies the test has little power and a
 #' null result means almost nothing. The figure prints that warning.
 #'
-#' A curve has no single trend, so for a shape with more than one term the
-#' comparison is the predicted effect at one dose, named on the axis.
+#' @section One funnel per dose:
+#' A curve has no single trend, so the funnel is drawn once per dose, each
+#' panel the studies' own contrasts at that dose against the reference, side
+#' by side above one table. By default the doses are the ones [easydr()]
+#' reports, on the 25th, 50th and 75th percentiles of the doses above the
+#' reference; `at` names others.
+#'
+#' A study enters a dose only when that dose lies inside its own dose range.
+#' Beyond its highest dose a study's curve is an extrapolation, and its
+#' standard error grows without limit, which would stretch the funnel and
+#' hide every other study. Egger's test needs `min.studies` studies (10 by
+#' default); a dose with fewer is drawn but not tested, and the note under
+#' the table says which.
 #'
 #' @param x a fitted result from [easydr()].
-#' @param at what each study reports. `NULL` (the default) uses the
-#'   `result.at` given to [easydr()]; one number (an increment of dose) or
-#'   `c(numerator, denominator)` overrides it.
+#' @param at the doses to draw a funnel for, each against the reference, such
+#'   as `at = c(2, 4, 6)`. `NULL` (the default) uses the doses the fit
+#'   reports.
 #' @param main plot title. `NULL` writes one; `FALSE` draws none.
-#' @param table `"horizontal"` (the default) puts the statistics across the
-#'   top of the table under the funnel, `"vertical"` puts them down its first
-#'   column. Either way the table is headed "Egger's regression test".
 #' @param xlab,ylab axis labels. `NULL` writes them from the fit.
 #' @param levels the significance contours to shade, as percentages,
 #'   outermost first.
@@ -40,10 +48,15 @@
 #'   not swamp the points.
 #' @param labels `TRUE` writes the study labels beside the points.
 #' @param digits digits for the table under the plot.
+#' @param min.studies the fewest studies a dose needs for Egger's test, 10 by
+#'   default (Sterne, 2011).
+#' @param ref.shape `TRUE`, the default, gives each study's reference dose its
+#'   own point shape, as [easydr_curve()] does.
 #'
-#' @return Invisibly, a list with the plotted `table` and `egger`: the
-#'   intercept with its standard error, `t`, `df` and `p`, the number of
-#'   studies, and whether that number makes the test underpowered.
+#' @return Invisibly, a list with `table`, one row per dose: the dose, the
+#'   number of studies inside their range, and Egger's intercept, standard
+#'   error, `t` and `p` where tested; `egger`, the full test per dose;
+#'   `studies`, the plotted points per dose; and the drawn `grob`.
 #'
 #' @references
 #' Egger M, Davey Smith G, Schneider M, Minder C (1997). Bias in meta-analysis
@@ -59,8 +72,8 @@
 #' @examples
 #' easydr.object <- easydr(alcohol_cancer, sm = "RR", shape = "linear",
 #'                         dose.unit = "g/day")
-#' f <- easydr_funnel(easydr.object, labels = TRUE)
-#' f$egger
+#' f <- easydr_funnel(easydr.object, min.studies = 5)
+#' f$table
 #'
 #' @param filetype the format a saved figure is written in: `"png"` (the
 #'   default), `"pdf"` or `"tiff"`. Only used when `file.name` is given.
@@ -75,101 +88,140 @@
 easydr_funnel <- function(x, at = NULL, main = NULL, xlab = NULL, ylab = NULL,
                           levels = c(99, 95, 90),
                           shade = c("grey96", "grey90", "grey83"),
-                          labels = FALSE, digits = 4, table = "horizontal",
+                          labels = FALSE, digits = 4, min.studies = 10L,
+                          ref.shape = TRUE,
                           filetype = c("png", "pdf", "tiff"),
                           path = NULL, file.name = NULL,
                           width = NULL, height = NULL) {
   dr_require_single(x, "easydr_funnel()")
-  e   <- dr_study_effects(x, at, what = "a funnel plot")
-  tab <- e$table
-  ok  <- !is.na(tab$est) & !is.na(tab$se) & tab$se > 0
-  if (!any(ok)) {
-    stop("easydr: no study has an estimate with a standard error, so there is ",
-         "nothing to plot.", call. = FALSE)
-  }
   if (length(levels) != length(shade)) {
     stop("easydr: `levels` and `shade` must have the same length; got ",
          length(levels), " and ", length(shade), ".", call. = FALSE)
   }
-  eg <- dr_egger(tab$est, tab$se)
-  # Classed so it prints as a test result. Unlisting and rounding it by hand
-  # was the only way to read it before.
-  class(eg) <- "easydr_egger"
+  xref <- x$reference$curve
+  unit <- if (is.null(x$dose_unit)) "dose unit" else x$dose_unit
+  doses <- if (is.null(at)) {
+    x$predicted$dose[!x$predicted$is_ref]
+  } else {
+    if (!is.numeric(at) || !length(at) || anyNA(at)) {
+      stop("easydr: `at` takes the doses to draw a funnel for, such as ",
+           "at = c(2, 4, 6).", call. = FALSE)
+    }
+    sort(unique(as.numeric(at)))
+  }
+  doses <- doses[doses != xref]
+  if (!length(doses)) {
+    stop("easydr: no dose other than the reference ", xref, " to draw a ",
+         "funnel for.", call. = FALSE)
+  }
+  panel_lab <- function(d) paste0(dr_num_lab(d), " vs ", dr_num_lab(xref), " ", unit)
 
-  pts    <- tab[ok, , drop = FALSE]
-  se_max <- max(pts$se) * 1.12
-  ctr    <- e$pooled$est
+  # Each dose: every study's own contrast against the reference, kept only
+  # where the dose lies inside that study's range (no extrapolation).
+  per <- lapply(doses, function(d) {
+    e   <- dr_study_effects(x, c(d, xref), what = "a funnel plot")
+    t   <- e$table
+    inr <- !is.na(t$est) & !is.na(t$se) & t$se > 0 &
+      t$dose_min <= d & t$dose_max >= d
+    k   <- sum(inr)
+    eg  <- if (k >= min.studies) dr_egger(t$est[inr], t$se[inr]) else
+      list(estimable = FALSE, k = k,
+           reason = paste0("fewer than ", min.studies, " studies"))
+    class(eg) <- "easydr_egger"
+    list(dose = d, panel = panel_lab(d), pts = t[inr, , drop = FALSE],
+         ctr = e$pooled$est, ratio = e$ratio, eg = eg)
+  })
+  ratio  <- per[[1L]]$ratio
+  panels <- vapply(per, `[[`, character(1), "panel")
 
-  # The shaded wedges, widest first so the narrower ones draw over them. Each
-  # is the region a study of that precision would fall in under the pooled
-  # value, which is what metafor::funnel() shades.
-  ord <- order(levels, decreasing = TRUE)
-  wedges <- do.call(rbind, lapply(ord, function(i) {
-    z <- stats::qnorm(1 - (1 - levels[i] / 100) / 2)
-    data.frame(xx = c(ctr, ctr - z * se_max, ctr + z * se_max),
-               yy = c(0, se_max, se_max),
-               grp = factor(levels[i], levels = levels[ord]),
+  pts <- do.call(rbind, lapply(per, function(q) {
+    if (!nrow(q$pts)) return(NULL)
+    data.frame(panel = q$panel, est = q$pts$est, se = q$pts$se,
+               study = q$pts$study, ref = q$pts$dose_ref,
                stringsAsFactors = FALSE)
   }))
+  if (is.null(pts) || !nrow(pts)) {
+    stop("easydr: no study reaches any of the doses ",
+         paste(dr_num_lab(doses), collapse = ", "), ", so there is nothing ",
+         "to plot.", call. = FALSE)
+  }
+  pts$panel <- factor(pts$panel, levels = panels)
+
+  # The shaded wedges of each panel, widest first so the narrower ones draw
+  # over them: the region a study of that precision would fall in under the
+  # pooled value at that dose, which is what metafor::funnel() shades.
+  ord <- order(levels, decreasing = TRUE)
+  wedges <- do.call(rbind, lapply(per, function(q) {
+    se_max <- if (nrow(q$pts)) max(q$pts$se) * 1.12 else 1
+    do.call(rbind, lapply(ord, function(i) {
+      z <- stats::qnorm(1 - (1 - levels[i] / 100) / 2)
+      data.frame(panel = q$panel,
+                 xx = c(q$ctr, q$ctr - z * se_max, q$ctr + z * se_max),
+                 yy = c(0, se_max, se_max),
+                 grp = paste(q$panel, levels[i]),
+                 lev = factor(levels[i], levels = levels[ord]),
+                 stringsAsFactors = FALSE)
+    }))
+  }))
+  wedges$panel <- factor(wedges$panel, levels = panels)
+  # Groups draw in level order, so keep the widest-first order they were built in.
+  wedges$grp <- factor(wedges$grp, levels = unique(wedges$grp))
+  ctrs <- data.frame(panel = factor(panels, levels = panels),
+                     ctr = vapply(per, `[[`, numeric(1), "ctr"))
   fills <- stats::setNames(shade[ord], as.character(levels[ord]))
-  # The legend reads from the narrowest contour outwards: 90%, 95%, 99%.
-  brk <- as.character(sort(levels))
+  brk   <- as.character(sort(levels))
+
+  # Study points shaped by reference dose, as on the curve, when they differ.
+  ref_shapes <- c(21L, 22L, 24L, 23L, 25L, 8L)
+  ref_lv <- sort(unique(pts$ref[!is.na(pts$ref)]))
+  by_ref <- isTRUE(ref.shape) && length(ref_lv) > 1L &&
+    length(ref_lv) <= length(ref_shapes)
+  pts$ref_lab <- factor(dr_num_lab(pts$ref), levels = dr_num_lab(ref_lv))
 
   if (is.null(main)) main <- "Contour-enhanced funnel plot"
   if (identical(main, FALSE)) main <- NULL
-  # What each point is: one dose against another, or the step per increment.
-  unit <- if (is.null(x$dose_unit)) "dose unit" else x$dose_unit
-  at_v <- e$at
-  cmp  <- if (length(at_v) >= 2L) {
-    paste0(dr_num_lab(at_v[1L]), " vs ", dr_num_lab(at_v[2L]), " ", unit)
-  } else if (length(at_v) == 1L && grepl("^At ", e$label)) {
-    # A curve has no single step, so its points are the dose against the
-    # reference.
-    paste0(dr_num_lab(at_v), " vs ", dr_num_lab(x$reference$curve), " ", unit)
-  } else if (length(at_v) == 1L && !is.na(at_v)) {
-    paste0("per ", dr_num_lab(at_v), " ", dr_unit_one(unit, at_v), " increase")
-  } else {
-    # A linear fit stores no step (at is NA): its own label names it.
-    paste0(tolower(substring(e$label, 1, 1)), substring(e$label, 2))
-  }
-  if (is.null(xlab)) xlab <- paste0("Effect estimate (", cmp, ")")
+  if (is.null(xlab)) xlab <- paste0("Effect estimate (", x$sm, ")")
   if (is.null(ylab)) ylab <- "Standard error"
-
-  lo <- min(c(pts$est, ctr - stats::qnorm(0.995) * se_max))
-  hi <- max(c(pts$est, ctr + stats::qnorm(0.995) * se_max))
-  ticks <- dr_plot_ticks(lo, hi, e$ratio)
-  keep  <- ticks$at >= lo & ticks$at <= hi
+  brk_fun <- function(lim) dr_plot_ticks(lim[1L], lim[2L], ratio)$at
+  lab_fun <- function(b) if (ratio) format(signif(exp(b), 3)) else format(signif(b, 3))
 
   p <- ggplot2::ggplot() +
     ggplot2::geom_polygon(data = wedges,
                           ggplot2::aes(x = .data$xx, y = .data$yy,
-                                       fill = .data$grp, group = .data$grp),
+                                       fill = .data$lev, group = .data$grp),
                           colour = "grey60", linewidth = 0.25) +
     ggplot2::scale_fill_manual(values = fills, breaks = brk,
                                labels = paste0(brk, "%"),
                                name = "Significance contours") +
-    ggplot2::geom_vline(xintercept = ctr, linetype = "dashed",
-                        colour = "black", linewidth = 0.45) +
-    ggplot2::geom_point(data = pts,
-                        ggplot2::aes(x = .data$est, y = .data$se),
-                        shape = 24L, fill = "white", colour = "black",
-                        size = 2.1, stroke = 0.6)
+    ggplot2::geom_vline(data = ctrs, ggplot2::aes(xintercept = .data$ctr),
+                        linetype = "dashed", colour = "black", linewidth = 0.45)
+  p <- if (by_ref) {
+    p + ggplot2::geom_point(data = pts,
+                            ggplot2::aes(x = .data$est, y = .data$se,
+                                         shape = .data$ref_lab),
+                            fill = "white", colour = "black", size = 2.1,
+                            stroke = 0.6) +
+      ggplot2::scale_shape_manual(
+        values = stats::setNames(ref_shapes[seq_along(ref_lv)], dr_num_lab(ref_lv)),
+        name = paste0("Study reference dose (", unit, ")"))
+  } else {
+    p + ggplot2::geom_point(data = pts,
+                            ggplot2::aes(x = .data$est, y = .data$se),
+                            shape = 24L, fill = "white", colour = "black",
+                            size = 2.1, stroke = 0.6)
+  }
   if (isTRUE(labels)) {
-    # Above the marker, not beside it: a label beside a triangle sits on top
-    # of it as soon as two studies have a similar precision.
     p <- p + ggplot2::geom_text(
-      data = pts, ggplot2::aes(x = .data$est, y = .data$se,
-                               label = .data$study),
-      vjust = -0.9, size = 2.6, colour = "grey25")
+      data = pts, ggplot2::aes(x = .data$est, y = .data$se, label = .data$study),
+      vjust = -0.9, size = 2.4, colour = "grey25")
   }
   p <- p +
-    ggplot2::scale_x_continuous(breaks = ticks$at[keep],
-                                labels = ticks$labels[keep]) +
-    ggplot2::scale_y_reverse(limits = c(se_max, 0)) +
-    ggplot2::coord_cartesian(xlim = c(lo, hi)) +
+    ggplot2::facet_wrap(~panel, nrow = 1L, scales = "free") +
+    ggplot2::scale_x_continuous(breaks = brk_fun, labels = lab_fun) +
+    ggplot2::scale_y_reverse() +
     ggplot2::labs(x = xlab, y = ylab) +
     ggplot2::guides(fill = ggplot2::guide_legend(
-      override.aes = list(colour = "grey60", linewidth = 0.25))) +
+      order = 1, override.aes = list(colour = "grey60", linewidth = 0.25))) +
     ggplot2::theme_bw(base_family = "sans") +
     ggplot2::theme(panel.grid.major = ggplot2::element_line(colour = "grey93",
                                                             linewidth = 0.3),
@@ -177,6 +229,9 @@ easydr_funnel <- function(x, at = NULL, main = NULL, xlab = NULL, ylab = NULL,
                    panel.border = ggplot2::element_rect(colour = "grey70",
                                                         fill = NA,
                                                         linewidth = 0.4),
+                   strip.background = ggplot2::element_blank(),
+                   strip.text = ggplot2::element_text(face = "bold", size = 8.5,
+                                                      colour = "grey15"),
                    axis.ticks = ggplot2::element_line(colour = "grey70",
                                                       linewidth = 0.3),
                    axis.text = ggplot2::element_text(colour = "grey35",
@@ -194,71 +249,79 @@ easydr_funnel <- function(x, at = NULL, main = NULL, xlab = NULL, ylab = NULL,
                      size = 8, margin = ggplot2::margin(l = 3, r = 8)),
                    legend.title = ggplot2::element_text(
                      size = 7.5, face = "bold", margin = ggplot2::margin(r = 10)),
-                   plot.subtitle = ggplot2::element_text(size = 8,
-                                                         lineheight = 1.3,
-                                                         colour = "grey25"),
                    plot.margin = ggplot2::margin(6, 10, 2, 6))
 
-  stats_df <- if (isTRUE(eg$estimable)) {
-    data.frame(
-      Statistic = c("Number of studies", "Egger intercept", "Standard error",
-                    "t statistic", "p value"),
-      Value = c(as.character(eg$k),
-                dr_minus(format(round(eg$intercept, digits), nsmall = digits)),
-                format(round(eg$se, digits), nsmall = digits),
-                dr_minus(format(round(eg$t, 2), nsmall = 2)),
-                dr_p(eg$p)),
-      stringsAsFactors = FALSE)
-  } else {
-    data.frame(Statistic = c("Number of studies", "Egger's test"),
-               Value = c(as.character(eg$k), "not estimable"),
-               stringsAsFactors = FALSE)
-  }
+  # One row per dose, in the curve table's style; the number of studies is
+  # the second column because it decides whether the test ran at all.
+  fmt <- function(v, d = digits) dr_minus(format(round(v, d), nsmall = d))
+  rows <- lapply(per, function(q) {
+    eg <- q$eg
+    if (isTRUE(eg$estimable)) {
+      c(as.character(eg$k), fmt(eg$intercept),
+        format(round(eg$se, digits), nsmall = digits), fmt(eg$t, 2), dr_p(eg$p))
+    } else {
+      c(as.character(eg$k), "", "", "", "not tested")
+    }
+  })
+  dt <- data.frame(dr_num_lab(doses), do.call(rbind, rows),
+                   check.names = FALSE, stringsAsFactors = FALSE)
+  names(dt) <- c(paste0("Dose (", unit, ")"), "Studies", "Egger intercept",
+                 "Standard error", "t statistic", "p value")
+  tab_g <- dr_curve_table_grob(
+    dt, title = "Egger's regression test by dose",
+    note = paste0("Compared with ", dr_num_lab(xref), " ", unit))
 
-  note <- character()
-  if (isTRUE(eg$estimable) && isTRUE(eg$underpowered)) {
-    note <- paste0("Fewer than ", eg$k_warn, " studies: the test has little ",
-                   "power and a null result means very little.")
-  } else if (!isTRUE(eg$estimable)) {
-    note <- eg$reason
-  }
-  note <- paste(c(paste0("Dose comparison: ", cmp),
-                  "Asymmetry may have causes other than publication bias",
-                  sub("[.]$", "", note)), collapse = " \u00b7 ")
-  note <- paste0(note, ".")
+  untested <- vapply(per, function(q) !isTRUE(q$eg$estimable), logical(1))
+  why <- c(
+    paste0("A study counts at a dose only when that dose lies inside its own ",
+           "dose range; past its highest dose its curve would be extrapolated."),
+    if (any(untested)) paste0(
+      "Egger's test needs ", min.studies, " or more studies, so ",
+      paste(paste0(dr_num_lab(doses[untested]), " ", unit, " (",
+                   vapply(per[untested], function(q) q$eg$k, numeric(1)),
+                   " studies)"), collapse = ", "),
+      if (sum(untested) == 1L) " is" else " are", " drawn but not tested."),
+    "Asymmetry may have causes other than publication bias.")
 
-  # The caveats sit above the panel with the legend, and the table is the only
-  # thing under it. Two stacked bands beneath one figure is one too many:
-  # whichever grob measures short lets the other one land on top of it.
-  # Header: the title on the left, the number of studies on the right, the
-  # comparison and the caveats under them; the legend, the panel, and
-  # Egger's test the only thing under it.
-  hdr   <- dr_funnel_header(main, paste0(dr_stage_label(x), " \u00b7 ", eg$k, " studies"), note)
-  tab_g <- if (identical(table, "vertical")) dr_funnel_table(stats_df, table) else NULL
-  tg    <- if (is.null(tab_g)) dr_egger_cards(stats_df) else dr_funnel_footer(tab_g)
+  # The figure is as wide as the table under it, and never narrower than the
+  # panels need to stay readable.
+  tab_w <- if (!is.null(attr(tab_g, "natural_in"))) attr(tab_g, "natural_in") else
+    dr_grob_width_in(tab_g) + 0.5
+  w_in  <- max(7.0, tab_w, 2.5 * length(doses) + 0.8)
+  why   <- unlist(lapply(why, strwrap, width = max(40L, floor(w_in / 0.068))))
+  tab_h <- dr_grob_height(tab_g, pad = 6)
+  why_h <- grid::unit(1.25 * 8 * length(why) + 10, "points")
+  # The table first, the note under it.
+  foot  <- gridExtra::arrangeGrob(grobs = list(tab_g, grid::textGrob(
+    paste(why, collapse = "\n"), x = grid::unit(0.22, "in"),
+    y = grid::unit(1, "npc"), hjust = 0, vjust = 1,
+    gp = grid::gpar(fontsize = 8, lineheight = 1.25, col = "grey30"))),
+    ncol = 1, heights = grid::unit.c(tab_h, why_h))
+  foot_h <- tab_h + why_h
 
-  # A funnel is read as a shape, so its panel stays close to square. The
-  # subtitle carries the caveats and is drawn inside the panel, so it is
-  # counted in: it squeezes the panel from the top.
+  n_studies <- length(unique(as.character(x$frame$studlab)))
+  hdr <- dr_funnel_header(main, paste0(dr_stage_label(x), " · ",
+                                       n_studies, " studies"), "")
   spec <- dr_file_spec(file.name, filetype, path, width, height,
                        what = "easydr_funnel()")
-  title_in <- 0
-  # The subtitle and the shaded-region legend are both drawn above the panel
-  # and both take their space from it. Counting only the subtitle pushed the
-  # last row of the table off the bottom of the page.
-  note_in  <- dr_height_in(attr(hdr, "height")) + 0.30
-  w_in     <- max(7.0, if (is.null(tab_g)) 0 else dr_grob_width_in(tab_g) + 0.5)
-  size <- dr_fig_size(w_in,
-                      min(max(0.52 * w_in, 3.3), 4.6) + note_in + title_in +
-                        dr_height_in(attr(tg, "height")) + 0.25)
+  size <- dr_fig_size(w_in, 3.2 + dr_height_in(attr(hdr, "height")) + 0.3 +
+                        dr_height_in(foot_h) + 0.2)
   con  <- dr_begin_file(spec, size[["width"]], size[["height"]])
   on.exit(dr_end_file(con), add = TRUE)
 
-  g  <- dr_draw_stack(p, NULL, title = NULL, footer = tg,
-                      footer_h = attr(tg, "height"), subtitle = hdr)
+  g <- dr_draw_stack(p, NULL, title = NULL, footer = foot, footer_h = foot_h,
+                     subtitle = hdr)
 
-  invisible(list(table = tab, pooled = e$pooled, egger = eg, label = e$label,
-                 at = e$at, grob = g))
+  num <- function(f) vapply(per, function(q) if (isTRUE(q$eg$estimable)) q$eg[[f]] else NA_real_,
+                            numeric(1))
+  out_tab <- data.frame(dose = doses,
+                        studies = vapply(per, function(q) q$eg$k, numeric(1)),
+                        intercept = num("intercept"), se = num("se"),
+                        t = num("t"), p = num("p"), tested = !untested)
+  invisible(list(table = out_tab,
+                 egger = stats::setNames(lapply(per, `[[`, "eg"), panels),
+                 studies = stats::setNames(lapply(per, `[[`, "pts"), panels),
+                 at = doses, grob = g))
 }
 
 #' Egger's test as the table under the funnel
