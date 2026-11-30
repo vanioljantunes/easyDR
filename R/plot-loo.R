@@ -116,7 +116,8 @@ dr_loo_plot <- function(out, object, main = NULL, xlab = NULL, ylab = NULL,
   ylim  <- c(0.2, hdr_y + 0.5)
   zebra <- dr_zebra(ypos[seq_len(n)])
 
-  left_cols <- list(Omitting = c(tab$label, "Overall"))
+  # The letter ties each row to its curve above; the forest itself stays black.
+  left_cols <- list(Curve = c(tab$key, ""), Omitting = c(tab$label, "Overall"))
   right_cols <- list(
     x = c(ifelse(is.na(tab$lb), "-",
                  paste0(fmt(tab$estimate), " (", fmt(tab$lb), " to ",
@@ -136,7 +137,7 @@ dr_loo_plot <- function(out, object, main = NULL, xlab = NULL, ylab = NULL,
                       r2f(dr_sens_stat(full_fit$gof, "available", "r2adj")))))
   if (dr_one_stage(object)) right_cols[["I\u00b2"]] <- NULL
 
-  p_left  <- dr_text_panel(left_cols, FALSE, ypos = ypos,
+  p_left  <- dr_text_panel(left_cols, c(FALSE, FALSE), ypos = ypos,
                            face = face, header_y = hdr_y, ylim = ylim,
                            zebra = zebra)
   p_right <- dr_text_panel(right_cols, rep(TRUE, length(right_cols)),
@@ -154,7 +155,6 @@ dr_loo_plot <- function(out, object, main = NULL, xlab = NULL, ylab = NULL,
   rows <- data.frame(y = ypos[seq_len(n)], est = est[seq_len(n)],
                      lb = lb[seq_len(n)], ub = ub[seq_len(n)], key = tab$key)
   rows <- rows[is.finite(rows$est), , drop = FALSE]
-  rows$fill <- unname(pal[rows$key])
   dh  <- 0.32
   dia <- data.frame(x = c(lb[n + 1], est[n + 1], ub[n + 1], est[n + 1]),
                     y = 0.6 + c(0, dh, 0, -dh))
@@ -170,11 +170,7 @@ dr_loo_plot <- function(out, object, main = NULL, xlab = NULL, ylab = NULL,
                       colour = "grey40", linewidth = 0.4) +
     ggplot2::geom_errorbar(ggplot2::aes(xmin = .data$lb, xmax = .data$ub),
                            width = 0.26, orientation = "y", linewidth = 0.45) +
-    # Each study's effect is a bubble in its curve's colour, its letter inside.
-    ggplot2::geom_point(ggplot2::aes(fill = I(.data$fill)), shape = 21L,
-                        size = 4.4, colour = "white", stroke = 0.3) +
-    ggplot2::geom_text(ggplot2::aes(label = .data$key), colour = "white",
-                       fontface = "bold", size = 2.4) +
+    ggplot2::geom_point(shape = 15L, size = 2.2, colour = "black") +
     ggplot2::geom_polygon(data = dia, inherit.aes = FALSE,
                           ggplot2::aes(x = .data$x, y = .data$y),
                           fill = "black") +
