@@ -395,8 +395,8 @@ And the arguments of `easydr_curve()`:
 * **`results.table`**. The doses in the table, here `c(2, 4, 6)`.
 * **`result`**. `TRUE` adds the table under the figure; `FALSE` leaves it out.
 * **`table`**. `"horizontal"`, the default, or `"vertical"`.
-* **`xmax`**. `TRUE` adds the turning point of the curve to the table, here
-  the nadir. It is reported only when the Wald test for non-linearity has
+* **`xmax`**. `TRUE` adds xmax, the dose where the curve turns, to the
+  table. It is reported only when the Wald test for non-linearity has
   p < 0.05 and the lowest (or highest) point lies inside the observed doses,
   not at an edge [@crippa2016]. `FALSE`, the default, leaves it
   out.
