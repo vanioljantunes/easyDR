@@ -60,19 +60,16 @@ easydr.object <- easydr(data             = ma$Larsson_2011,
                         sm               = "RR",
                         shape            = "rcs",
                         knots            = c(0.25, 0.50, 0.75),
-                        overall.per.unit = TRUE,
-                        result.at        = 1,
                         dose.unit        = "cups/day")
 
 easydr_curve(easydr.object,
-             main          = "Coffee and stroke",
-             results.table = c(2, 4, 6),
-             result        = TRUE)
+             main   = "Coffee and stroke",
+             result = TRUE)
 
 easydr.object   # the numbers behind the figure
 ```
 
-![Coffee and stroke as a restricted cubic spline, with its 95% CI and the effect at 2, 4 and 6 cups a day](man/figures/curve.png)
+![Coffee and stroke as a restricted cubic spline, with its 95% CI and the effect at 1, 3 and 4.88 cups a day](man/figures/curve.png)
 
 The arguments that matter most:
 
@@ -82,6 +79,10 @@ The arguments that matter most:
 * `knots`: percentiles of the doses. Default `c(0.10, 0.50, 0.90)`.
 * `proc`: `"2stage"` (default) or `"1stage"`, which keeps studies with only
   two dose levels.
+* `result.at`: the doses reported. Left out, the table shows the doses on the
+  25th, 50th and 75th percentiles of the doses above the reference, and
+  one-number plots (forest, leave-one-out) use the middle one against the
+  reference. `overall.per.unit = TRUE` reports per unit of dose instead.
 
 Every figure function also takes `file.name`, `path` and `filetype`
 (`"png"`, `"pdf"` or `"tiff"`) to write the figure to a file.
@@ -165,8 +166,7 @@ easydr.object.nordic <- easydr(data      = ma$Larsson_2011,
                                subgroup  = "nordic")
 
 easydr_curve(easydr.object.nordic,
-             main          = "Nordic countries or elsewhere",
-             results.table = c(2, 4, 6))
+             main = "Nordic countries or elsewhere")
 ```
 
 ![One straight line per region, with the results by subgroup](man/figures/subgroup.png)
@@ -177,14 +177,12 @@ easydr_curve(easydr.object.nordic,
 easydr.object.forest <- easydr(data             = ma$Larsson_2011,
                                sm               = "RR",
                                shape            = "linear",
-                               overall.per.unit = TRUE,
-                               result.at        = 1,
                                dose.unit        = "cups/day")
 
 easydr_forest(easydr.object.forest, main = FALSE)
 ```
 
-![Forest plot of the 16 study trends per 1 cup/day](man/figures/forest.png)
+![Forest plot of the 16 studies, each at 3 vs 0 cups/day](man/figures/forest.png)
 
 Add `subgroup = "nordic"` to `easydr()` and `subgroup = TRUE` to
 `easydr_forest()` for subtotals by level:
@@ -193,21 +191,23 @@ Add `subgroup = "nordic"` to `easydr()` and `subgroup = TRUE` to
 
 ## Small-study effects
 
+One funnel per dose. A study counts at a dose only when that dose lies
+inside its own dose range, and Egger's test runs only with 10 or more studies.
+
 ```r
 easydr_funnel(easydr.object)
 ```
 
-![Contour-enhanced funnel plot with Egger's test](man/figures/funnel.png)
+![One funnel per dose with Egger's test per dose](man/figures/funnel.png)
 
 ## Table for the paper
 
-The effect at the doses the protocol named:
+The effect at the default doses, or at the ones the protocol names with `doses = c(2, 4, 6)`:
 
 ```r
 easydr_table(easydr.object,
-             doses = c(2, 4, 6),
-             main  = "Coffee and stroke",
-             gof   = TRUE)
+             main = "Coffee and stroke",
+             gof  = TRUE)
 ```
 
 ## References
@@ -242,6 +242,6 @@ GPL-2 for the code in `R/`, `man/` and `tests/` (see [`LICENSE`](LICENSE)),
 because easyDR imports dosresmeta, which is GPL-2. CC BY-NC-SA 4.0 for the
 book text, figures and examples in `book/` (see [`LICENSE-text.md`](LICENSE-text.md)).
 
-The figures on this page are the Chapter 4 renders from
-`book/_freeze/04-statistics/`. Questions and corrections:
+The figures on this page come from the code above, run on the example
+workbook. Questions and corrections:
 [issues](https://github.com/vanioljantunes/easyDR/issues).
