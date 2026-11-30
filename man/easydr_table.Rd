@@ -14,6 +14,7 @@ easydr_table(
   gamma = c(0.5, 0.8),
   B = 500L,
   seed = NULL,
+  xmax = FALSE,
   filetype = c("xlsx", "pdf"),
   path = NULL,
   file.name = NULL,
@@ -45,6 +46,12 @@ saturated model with its test, and the R-squared.}
 \item{B}{bootstrap draws when \code{target = TRUE}.}
 
 \item{seed}{a seed for that bootstrap, so the table can be reproduced.}
+
+\item{xmax}{\code{TRUE} adds a row at the turning point (x max) with a "Turning
+point" column naming it nadir or peak, under the same conditions as in
+\code{\link[=easydr_curve]{easydr_curve()}}: a Wald test for non-linearity with p < 0.05 and an
+extremum strictly inside the observed doses. \code{FALSE}, the default,
+leaves it out.}
 
 \item{filetype}{\code{"xlsx"} or \code{"pdf"}. Only used when \code{file.name} is given.}
 

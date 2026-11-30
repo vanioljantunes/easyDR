@@ -38,6 +38,11 @@
 #'   `target = TRUE`.
 #' @param B bootstrap draws when `target = TRUE`.
 #' @param seed a seed for that bootstrap, so the table can be reproduced.
+#' @param xmax `TRUE` adds a row at the turning point (x max) with a "Turning
+#'   point" column naming it nadir or peak, under the same conditions as in
+#'   [easydr_curve()]: a Wald test for non-linearity with p < 0.05 and an
+#'   extremum strictly inside the observed doses. `FALSE`, the default,
+#'   leaves it out.
 #' @param filetype `"xlsx"` or `"pdf"`. Only used when `file.name` is given.
 #' @param path the directory to write into. `NULL` is the working directory.
 #' @param file.name the name of the file to write. `NULL`, the default,
@@ -67,7 +72,7 @@
 #' @export
 easydr_table <- function(x, doses = NULL, main = NULL, digits = 2,
                          gof = FALSE, target = FALSE, gamma = c(0.5, 0.8),
-                         B = 500L, seed = NULL,
+                         B = 500L, seed = NULL, xmax = FALSE,
                          filetype = c("xlsx", "pdf"), path = NULL,
                          file.name = NULL, width = NULL, height = NULL) {
   dr_require_single(x, "easydr_table()")
@@ -84,6 +89,9 @@ easydr_table <- function(x, doses = NULL, main = NULL, digits = 2,
   # in the table is measured against it, so a table without it is a column of
   # effects with nothing to compare them to.
   grid <- sort(unique(c(xref, as.numeric(doses))))
+  xm <- if (isTRUE(xmax)) dr_xmax(x) else list(ok = FALSE)
+  if (isTRUE(xmax) && !xm$ok) message(xm$note)
+  if (xm$ok) grid <- sort(unique(c(grid, xm$dose)))
 
   pred <- dr_predicted(x$fit, grid, xref, x$provenance$level, x$sm,
                        x$provenance$single_study, x$shape,
@@ -106,6 +114,10 @@ easydr_table <- function(x, doses = NULL, main = NULL, digits = 2,
   # A column of blanks tells the reader nothing. It appears when there is
   # something in it to read.
   if (!any(pred$extrapolated)) out[["Extrapolated"]] <- NULL
+  if (xm$ok) {
+    out[["Turning point"]] <- ifelse(pred$dose == xm$dose, xm$kind, "")
+    attr(out, "xmax") <- xm$dose
+  }
 
   if (is.null(main)) {
     main <- paste0(x$sm_label, " against ", xref,

@@ -99,6 +99,12 @@
 #' @param target `TRUE` puts the target doses (ED50, ED80, ED max) in a box in
 #'   the corner of the panel, for an Emax fit, which computes them. Ignored
 #'   for other shapes.
+#' @param xmax `TRUE` adds the turning point (x max) to the table: the nadir
+#'   of a protective curve or the peak of a harmful one, against the
+#'   reference. It is reported only when the Wald test shows departure from
+#'   linearity (p < 0.05) and the extremum lies strictly inside the observed
+#'   doses (Crippa and Orsini, 2016); otherwise a message says why. `FALSE`,
+#'   the default, leaves it out.
 #' @param result.at what the table reports. `NULL` (the default) uses the
 #'   `result.at` given to [easydr()], which is per unit of dose unless set
 #'   there; one number (an increment of dose) or `c(numerator, denominator)`
@@ -168,6 +174,7 @@ easydr_curve <- function(x, main = NULL, xlab = NULL, ylab = NULL,
                          results.table = NULL,
                          result = TRUE, result.at = NULL,
                          table = "horizontal", target = TRUE,
+                         xmax = FALSE,
                          wald = TRUE, deviance = TRUE, r2 = FALSE,
                          r2adj = TRUE, aic = FALSE, bic = FALSE,
                          subgroup = NULL, digits = 3, col = "#1F2A44",
@@ -245,7 +252,14 @@ easydr_curve <- function(x, main = NULL, xlab = NULL, ylab = NULL,
                         title = paste0("Results by ", x$subgroup$var),
                         note = "")
   } else if (isTRUE(result) && length(rt)) {
-    dt <- dr_dose_table(x, rt, digits, use_sub)
+    xm <- if (isTRUE(xmax)) dr_xmax(x) else list(ok = FALSE)
+    if (isTRUE(xmax) && !xm$ok) message(xm$note)
+    rows <- if (xm$ok) sort(unique(c(rt, xm$dose))) else rt
+    dt <- dr_dose_table(x, rows, digits, use_sub)
+    if (xm$ok) {
+      k <- match(xm$dose, rows)
+      dt[[1L]][k] <- paste0(dt[[1L]][k], " (", xm$kind, ")")
+    }
     if (identical(match.arg(table, c("horizontal", "vertical")), "vertical")) {
       m <- as.data.frame(t(as.matrix(dt[, -1L, drop = FALSE])),
                          stringsAsFactors = FALSE)
