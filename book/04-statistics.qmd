@@ -358,8 +358,6 @@ easydr.object <- easydr(data             = ma$Larsson_2011,
                         sm               = "RR",
                         shape            = "rcs",
                         knots            = c(0.25, 0.50, 0.75),
-                        overall.per.unit = TRUE,
-                        result.at        = 1,
                         dose.unit        = "cups/day")
 
 easydr_curve(easydr.object,
@@ -369,7 +367,8 @@ easydr_curve(easydr.object,
              studlab       = FALSE,
              results.table = c(2, 4, 6),
              result        = TRUE,
-             table         = "horizontal")
+             table         = "horizontal",
+             xmax          = TRUE)
 ```
 
 The arguments of `easydr()` that we set here:
@@ -382,10 +381,6 @@ The arguments of `easydr()` that we set here:
   model for us.
 * **`knots`**. The knot positions as percentiles of the doses. The default is
   `c(0.10, 0.50, 0.90)`; the class uses `c(0.25, 0.50, 0.75)` on this table.
-* **`overall.per.unit`**. `TRUE`, the default, reports the effect per
-  increment of dose; `FALSE` reports one dose against another.
-* **`result.at`**. The increment, here `1`, or a pair
-  `c(numerator, denominator)`.
 * **`dose.unit`**. The unit printed on the axis and in the tables, here
   `"cups/day"`.
 
@@ -400,6 +395,11 @@ And the arguments of `easydr_curve()`:
 * **`results.table`**. The doses in the table, here `c(2, 4, 6)`.
 * **`result`**. `TRUE` adds the table under the figure; `FALSE` leaves it out.
 * **`table`**. `"horizontal"`, the default, or `"vertical"`.
+* **`xmax`**. `TRUE` adds the turning point of the curve to the table, here
+  the nadir. It is reported only when the Wald test for non-linearity has
+  p < 0.05 and the lowest (or highest) point lies inside the observed doses,
+  not at an edge [@crippa2016]. `FALSE`, the default, leaves it
+  out.
 * **`file.name`**, **`path`**, **`filetype`**. The file name, the folder it
   goes to, and `"png"`, `"pdf"` or `"tiff"`.
 
@@ -524,13 +524,12 @@ easydr.object.2stage <- easydr(data             = ma$Larsson_2011_2levels,
                                sm               = "RR",
                                shape            = "rcs",
                                knots            = c(0.25, 0.50, 0.75),
-                               overall.per.unit = TRUE,
-                               result.at        = 1,
                                dose.unit        = "cups/day",
                                proc             = "2stage")
 
 easydr_curve(easydr.object.2stage,
-             main = "Two-stage")
+             main = "Two-stage",
+             xmax = TRUE)
 ```
 
 ```{r}
@@ -543,13 +542,12 @@ easydr.object.1stage <- easydr(data             = ma$Larsson_2011_2levels,
                                sm               = "RR",
                                shape            = "rcs",
                                knots            = c(0.25, 0.50, 0.75),
-                               overall.per.unit = TRUE,
-                               result.at        = 1,
                                dose.unit        = "cups/day",
                                proc             = "1stage")
 
 easydr_curve(easydr.object.1stage,
-             main = "One-stage")
+             main = "One-stage",
+             xmax = TRUE)
 ```
 
 We see that `proc = "2stage"` fits 13 studies and leaves the three

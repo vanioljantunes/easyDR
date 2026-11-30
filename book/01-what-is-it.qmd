@@ -64,7 +64,7 @@ library(easyDR)
 data(aripiprazole)
 easydr.object.ari <- easydr(aripiprazole, sm = "MD", shape = "rcs",
                             dose.unit = "mg/day")
-easydr_curve(easydr.object.ari)
+easydr_curve(easydr.object.ari, xmax = TRUE)
 ```
 
 There are four things to read on this plot, and every dose-response curve in
