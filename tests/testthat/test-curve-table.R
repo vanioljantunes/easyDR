@@ -32,6 +32,7 @@ test_that("the subtitle reports the tests as p values only", {
   expect_match(txt, "studies")
   expect_match(txt, "\u00b7")
   expect_false(grepl("X2 =|deviance =|I-squared", txt))
+  expect_false(grepl("increase|linear trend", txt))
 })
 
 test_that("a one-stage curve names its stage and reports no I2", {

@@ -71,18 +71,14 @@
 #'   shapes without knots.
 #' @param grid `FALSE`, the default, draws the panel without grid lines.
 #'   `TRUE` adds the major grid.
-#' @param subtitle `TRUE`, the default, writes three lines under the title,
-#'   items separated by " · ": the shape, the number of studies and of
-#'   participants and person-years; the headline effect in bold with its
-#'   confidence interval and p value; and the model's performance (I², the
-#'   Q test, the linearity and deviance tests as p values, and the adjusted
-#'   R², see `wald`, `deviance` and `r2adj`). For an increment of dose the
-#'   headline is the effect per that increment: the slope of a linear shape,
-#'   and for any other shape the linear trend of the same studies, refitted
-#'   as a straight line the way [easydr_loo()] does, labelled "(linear
-#'   trend)". For a dose contrast, `result.at = c(a, b)`, it is the curve's
-#'   own effect at `a` against `b`. With subgroups drawn it reports the
-#'   overall fit.
+#' @param subtitle `TRUE`, the default, writes two lines under the title,
+#'   items separated by " · ": the pooling stage, the shape, the number of
+#'   studies and of participants and person-years; and the model's
+#'   performance (I², the Q test, the linearity and deviance tests as p
+#'   values, and the adjusted R², see `wald`, `deviance` and `r2adj`). A
+#'   one-stage fit reports no I² or Q test. The effects themselves are in the
+#'   table under the figure (`results.table`). With subgroups drawn it
+#'   reports the overall fit.
 #' @param results.table the doses to report in the table under the figure,
 #'   each against the reference, such as `results.table = c(2, 4, 6)`. They
 #'   are also marked on the curve and labelled on the dose axis. A dose above
@@ -312,8 +308,8 @@ easydr_curve <- function(x, main = NULL, xlab = NULL, ylab = NULL,
   # single curve wants to be.
   foot_in  <- if (is.null(fs)) 0 else dr_height_in(fs$height)
   sub_g    <- if (isTRUE(subtitle)) {
-    # What the curve rests on, small and grey; then, after a gap, the result
-    # and the tests, the values in bold.
+    # What the curve rests on, small and grey; then, after a gap, the tests,
+    # the values in bold.
     st <- function(size, col, gap) list(size = size, col = col,
                                         strong_col = "black", sep_col = "grey70",
                                         gap = gap)
@@ -321,7 +317,7 @@ easydr_curve <- function(x, main = NULL, xlab = NULL, ylab = NULL,
       dr_curve_subtitle_tokens(x, result.at, digits, wald = wald,
                                deviance = deviance, subgroup = use_sub,
                                r2adj = r2adj),
-      list(st(7.5, "grey40", 0), st(8.5, "grey20", 6), st(8.5, "grey20", 1)),
+      list(st(7.5, "grey40", 0), st(8.5, "grey20", 6)),
       dev_w * 2.54 - 1))
   } else {
     NULL
@@ -476,9 +472,8 @@ dr_unit_one <- function(unit, value) {
 
 #' The subtitle under a curve's title, as tokens
 #'
-#' Three lines: what the curve is and what it rests on, the headline effect
-#' in bold, and the model's performance (heterogeneity and the tests, each as
-#' its p value). Items are separated by " · " and kept whole when a line
+#' Two lines: what the curve is and what it rests on, and the model's
+#' performance (heterogeneity and the tests, each as its p value). Items are separated by " · " and kept whole when a line
 #' wraps, so a test never splits from its p value.
 #'
 #' @keywords internal
@@ -522,8 +517,6 @@ dr_curve_subtitle_tokens <- function(x, at = NULL, digits = 3, wald = TRUE,
             if (any(is_pt) && all(is.finite(fr$n[is_pt])))
               paste(big(sum(fr$n[is_pt])), "person-years"))
 
-  hl <- dr_curve_headline(x, at, digits)
-
   het  <- x$heterogeneity
   perf <- if (dr_one_stage(x)) {
     list()
@@ -561,12 +554,7 @@ dr_curve_subtitle_tokens <- function(x, at = NULL, digits = 3, wald = TRUE,
     } else "Subgroup interaction test not available"))
   }
 
-  list(sep(as.list(info)),
-       list(list(text = paste0(hl$label, ":"), space = FALSE),
-            list(text = hl$est, strong = TRUE, space = TRUE),
-            list(text = hl$ci, space = TRUE),
-            list(text = hl$p, strong = TRUE, space = TRUE)),
-       sep(perf))
+  list(sep(as.list(info)), sep(perf))
 }
 
 #' Build the curve panel, without drawing it

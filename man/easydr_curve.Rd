@@ -112,18 +112,14 @@ shapes without knots.}
 \item{grid}{\code{FALSE}, the default, draws the panel without grid lines.
 \code{TRUE} adds the major grid.}
 
-\item{subtitle}{\code{TRUE}, the default, writes three lines under the title,
-items separated by " · ": the shape, the number of studies and of
-participants and person-years; the headline effect in bold with its
-confidence interval and p value; and the model's performance (I², the
-Q test, the linearity and deviance tests as p values, and the adjusted
-R², see \code{wald}, \code{deviance} and \code{r2adj}). For an increment of dose the
-headline is the effect per that increment: the slope of a linear shape,
-and for any other shape the linear trend of the same studies, refitted
-as a straight line the way \code{\link[=easydr_loo]{easydr_loo()}} does, labelled "(linear
-trend)". For a dose contrast, \code{result.at = c(a, b)}, it is the curve's
-own effect at \code{a} against \code{b}. With subgroups drawn it reports the
-overall fit.}
+\item{subtitle}{\code{TRUE}, the default, writes two lines under the title,
+items separated by " · ": the pooling stage, the shape, the number of
+studies and of participants and person-years; and the model's
+performance (I², the Q test, the linearity and deviance tests as p
+values, and the adjusted R², see \code{wald}, \code{deviance} and \code{r2adj}). A
+one-stage fit reports no I² or Q test. The effects themselves are in the
+table under the figure (\code{results.table}). With subgroups drawn it
+reports the overall fit.}
 
 \item{footer}{\code{TRUE}, the default, writes the line under the panel that
 explains the band and the points. \code{FALSE} leaves it out, for small
