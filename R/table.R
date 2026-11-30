@@ -38,8 +38,8 @@
 #'   `target = TRUE`.
 #' @param B bootstrap draws when `target = TRUE`.
 #' @param seed a seed for that bootstrap, so the table can be reproduced.
-#' @param xmax `TRUE` adds a row at the turning point (x max) with a "Turning
-#'   point" column naming it nadir or peak, under the same conditions as in
+#' @param xmax `TRUE` adds a row at xmax, the dose where the curve turns,
+#'   flagged in a logical `xmax` column, under the same conditions as in
 #'   [easydr_curve()]: a Wald test for non-linearity with p < 0.05 and an
 #'   extremum strictly inside the observed doses. `FALSE`, the default,
 #'   leaves it out.
@@ -115,7 +115,7 @@ easydr_table <- function(x, doses = NULL, main = NULL, digits = 2,
   # something in it to read.
   if (!any(pred$extrapolated)) out[["Extrapolated"]] <- NULL
   if (xm$ok) {
-    out[["Turning point"]] <- ifelse(pred$dose == xm$dose, xm$kind, "")
+    out[["xmax"]] <- pred$dose == xm$dose
     attr(out, "xmax") <- xm$dose
   }
 

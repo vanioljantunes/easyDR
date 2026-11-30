@@ -150,9 +150,9 @@ top of the summary table, \code{"vertical"} puts them down its first column.}
 the corner of the panel, for an Emax fit, which computes them. Ignored
 for other shapes.}
 
-\item{xmax}{\code{TRUE} adds the turning point (x max) to the table: the nadir
-of a protective curve or the peak of a harmful one, against the
-reference. It is reported only when the Wald test shows departure from
+\item{xmax}{\code{TRUE} adds xmax to the table: the dose where the curve turns
+(its lowest point for a protective curve, its highest for a harmful
+one), against the reference. It is reported only when the Wald test shows departure from
 linearity (p < 0.05) and the extremum lies strictly inside the observed
 doses (Crippa and Orsini, 2016); otherwise a message says why. \code{FALSE},
 the default, leaves it out.}

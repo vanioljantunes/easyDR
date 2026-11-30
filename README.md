@@ -70,7 +70,7 @@ easydr_curve(easydr.object,
 easydr.object   # the numbers behind the figure
 ```
 
-![Coffee and stroke as a restricted cubic spline, with its 95% CI, the effect at 1, 3 and 4.88 cups a day and the nadir at 3.56](man/figures/curve.png)
+![Coffee and stroke as a restricted cubic spline, with its 95% CI, the effect at 1, 3 and 4.88 cups a day and xmax at 3.56](man/figures/curve.png)
 
 The arguments that matter most:
 
@@ -84,8 +84,8 @@ The arguments that matter most:
   25th, 50th and 75th percentiles of the doses above the reference, and
   one-number plots (forest, leave-one-out) use the middle one against the
   reference. `overall.per.unit = TRUE` reports per unit of dose instead.
-* `xmax = TRUE` (in `easydr_curve()` and `easydr_table()`): adds the nadir or
-  peak to the table, only when the Wald test for non-linearity has p < 0.05
+* `xmax = TRUE` (in `easydr_curve()` and `easydr_table()`): adds xmax, the
+  dose where the curve turns, to the table, only when the Wald test for non-linearity has p < 0.05
   and the turning point lies inside the observed doses (Crippa and Orsini,
   2016).
 

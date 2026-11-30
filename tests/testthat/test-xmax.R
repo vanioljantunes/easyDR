@@ -1,4 +1,4 @@
-test_that("xmax reports an interior nadir only with evidence of non-linearity", {
+test_that("xmax reports an interior turning point only with evidence of non-linearity", {
   path <- testthat::test_path("..", "..", "book", "data", "easydr-data.xlsx")
   skip_if_not(file.exists(path))
   d <- as.data.frame(readxl::read_excel(path, sheet = "Larsson_2011"))
@@ -6,18 +6,17 @@ test_that("xmax reports an interior nadir only with evidence of non-linearity", 
                 dose.unit = "cups/day")
   xm <- dr_xmax(fit)
   expect_true(xm$ok)
-  expect_identical(xm$kind, "nadir")
   expect_true(xm$dose > min(d$dose) && xm$dose < max(d$dose))
 
   tab <- easydr_table(fit, xmax = TRUE)
   expect_equal(attr(tab, "xmax"), xm$dose)
-  expect_identical(tab[["Turning point"]][tab[[1L]] == xm$dose], "nadir")
+  expect_identical(tab[[1L]][tab[["xmax"]]], xm$dose)
   # Off by default: the table is unchanged.
-  expect_null(easydr_table(fit)[["Turning point"]])
+  expect_null(easydr_table(fit)[["xmax"]])
 
   lin <- easydr(d, sm = "RR", shape = "linear", dose.unit = "cups/day")
   expect_message(out <- easydr_table(lin, xmax = TRUE), "x_max is not evaluated")
-  expect_null(out[["Turning point"]])
+  expect_null(out[["xmax"]])
 })
 
 test_that("xmax refuses a non-significant Wald test", {

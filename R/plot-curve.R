@@ -99,9 +99,9 @@
 #' @param target `TRUE` puts the target doses (ED50, ED80, ED max) in a box in
 #'   the corner of the panel, for an Emax fit, which computes them. Ignored
 #'   for other shapes.
-#' @param xmax `TRUE` adds the turning point (x max) to the table: the nadir
-#'   of a protective curve or the peak of a harmful one, against the
-#'   reference. It is reported only when the Wald test shows departure from
+#' @param xmax `TRUE` adds xmax to the table: the dose where the curve turns
+#'   (its lowest point for a protective curve, its highest for a harmful
+#'   one), against the reference. It is reported only when the Wald test shows departure from
 #'   linearity (p < 0.05) and the extremum lies strictly inside the observed
 #'   doses (Crippa and Orsini, 2016); otherwise a message says why. `FALSE`,
 #'   the default, leaves it out.
@@ -258,7 +258,7 @@ easydr_curve <- function(x, main = NULL, xlab = NULL, ylab = NULL,
     dt <- dr_dose_table(x, rows, digits, use_sub)
     if (xm$ok) {
       k <- match(xm$dose, rows)
-      dt[[1L]][k] <- paste0(dt[[1L]][k], " (", xm$kind, ")")
+      dt[[1L]][k] <- paste0(dt[[1L]][k], " (xmax)")
     }
     if (identical(match.arg(table, c("horizontal", "vertical")), "vertical")) {
       m <- as.data.frame(t(as.matrix(dt[, -1L, drop = FALSE])),

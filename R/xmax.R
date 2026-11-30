@@ -1,14 +1,14 @@
 # The dose where the curve turns (x_max), reported only with evidence for it.
 #
-# Crippa and Orsini (2016) report the nadir or peak of a spline only when the
+# Crippa and Orsini (2016) report x_max of a spline only when the
 # Wald test shows departure from linearity and the extremum sits strictly
 # inside the observed doses. An extremum on the edge is a monotone curve
 # ending, not a turning point.
 
 #' The turning point of a fitted curve, or the reason there is none
 #'
-#' @return A list: `ok`, and when `ok` the `dose` (3 significant digits) and
-#'   `kind` ("nadir" or "peak"); otherwise `note`.
+#' @return A list: `ok`, and when `ok` the `dose` (3 significant digits);
+#'   otherwise `note`.
 #' @keywords internal
 #' @noRd
 dr_xmax <- function(x, n = 1000L) {
@@ -38,6 +38,5 @@ dr_xmax <- function(x, n = 1000L) {
       "Note: The fitted spline is monotonic over the observed range; ",
       "no internal turning point exists.")))
   }
-  list(ok = TRUE, dose = signif(g[i], 3L),
-       kind = if (protective) "nadir" else "peak")
+  list(ok = TRUE, dose = signif(g[i], 3L))
 }

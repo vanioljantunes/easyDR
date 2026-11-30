@@ -47,8 +47,8 @@ saturated model with its test, and the R-squared.}
 
 \item{seed}{a seed for that bootstrap, so the table can be reproduced.}
 
-\item{xmax}{\code{TRUE} adds a row at the turning point (x max) with a "Turning
-point" column naming it nadir or peak, under the same conditions as in
+\item{xmax}{\code{TRUE} adds a row at xmax, the dose where the curve turns,
+flagged in a logical \code{xmax} column, under the same conditions as in
 \code{\link[=easydr_curve]{easydr_curve()}}: a Wald test for non-linearity with p < 0.05 and an
 extremum strictly inside the observed doses. \code{FALSE}, the default,
 leaves it out.}
