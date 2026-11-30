@@ -142,19 +142,23 @@
 #'   by the one-stage maximum likelihood of a grid of candidates, the same
 #'   rule that chooses `powers`, and the information criteria charge for it.
 #'   A value you supply is held fixed, in the fit and in every bootstrap draw.
-#' @param at Doses to report predicted effects at. `NULL` uses a five-point
-#'   grid across the observed dose range.
-#' @param overall.per.unit `TRUE` (the default) reports every effect per
+#' @param at Doses to report predicted effects at. `NULL` uses the doses on
+#'   the 25th, 50th and 75th percentiles of the doses above the reference.
+#' @param overall.per.unit `FALSE` (the default) reports one dose against
+#'   another, the two given in `result.at`. `TRUE` reports every effect per
 #'   increment of dose, the increment given in `result.at`: the slope times
 #'   the increment for a straight line, the reference plus the increment
-#'   against the reference for any other shape. `FALSE` reports one dose
-#'   against another, the two given in `result.at`.
-#' @param result.at with `overall.per.unit = TRUE`, the increment, one number,
-#'   1 by default (`result.at = 100` gives "per 100 g/day"). With
-#'   `overall.per.unit = FALSE`, two doses, `c(numerator, denominator)`, such
-#'   as `c(3, 0)`. [easydr_curve()], [easydr_compare_shapes()],
-#'   [easydr_knot_sensitivity()] and [easydr_funnel()] follow it.
-#'   [easydr_forest()] does not: a forest compares studies per unit of dose.
+#'   against the reference for any other shape.
+#' @param result.at with `overall.per.unit = FALSE`, two doses,
+#'   `c(numerator, denominator)`, such as `c(3, 0)`; `NULL` (the default)
+#'   compares the dose on the 50th percentile of the doses above the
+#'   reference with the reference. With `overall.per.unit = TRUE`, the
+#'   increment, one number, 1 when `NULL` (`result.at = 100` gives "per 100
+#'   g/day"). [easydr_curve()], [easydr_forest()], [easydr_loo()],
+#'   [easydr_compare_shapes()], [easydr_knot_sensitivity()] and
+#'   [easydr_funnel()] follow it.
+#' @param reference the dose every predicted effect is measured against.
+#'   `NULL` (the default) uses the lowest reference dose the studies report.
 #' @param grid Doses for the curve table on the result, which [easydr_curve()]
 #'   draws. `NULL` uses 20 points across the observed range.
 #' @param dose.unit A label such as `"g/day"`, printed beside the slope and the
@@ -235,8 +239,9 @@ easydr <- function(data,
                    ed50 = NULL,
                    steepness = NULL,
                    at = NULL,
-                   overall.per.unit = TRUE,
-                   result.at = 1,
+                   overall.per.unit = FALSE,
+                   result.at = NULL,
+                   reference = NULL,
                    grid = NULL,
                    dose.unit = NULL,
                    level = 0.95,
@@ -321,7 +326,7 @@ easydr <- function(data,
                shape = shape, knots = knots, powers = powers,
                ed50 = ed50, steepness = steepness, grid = grid,
                at = at, dose.unit = dose.unit, level = level,
-               random = random, common = common)
+               random = random, common = common, reference = reference)
   } else {
     easydrbin(data = data, dose = dose, studlab = studlab, sm = sm,
               event.e = event.e, n.e = n.e, TE = TE, lower = lower,
@@ -330,7 +335,7 @@ easydr <- function(data,
               shape = shape, knots = knots, powers = powers,
               ed50 = ed50, steepness = steepness, grid = grid,
               at = at, dose.unit = dose.unit, level = level,
-              random = random, common = common)
+              random = random, common = common, reference = reference)
   }
 
   # The two checks that belong either side of the model, folded in so nobody
@@ -347,6 +352,26 @@ easydr <- function(data,
     n = if (counts_used) "n" else NULL,
     min_levels = min.levels)
   out$curve_label <- dr_curve_label(out)
+  # Left NULL, the result is the curve's own effect at the middle dose (the
+  # 50th percentile of the doses above the reference) against the reference;
+  # an increment asked for without a value is one unit of dose.
+  # One number is an increment whether or not overall.per.unit was set, as in
+  # the plots, so code written for the old per-unit default still runs.
+  if (missing(overall.per.unit) && is.numeric(result.at) &&
+      length(result.at) == 1L) {
+    overall.per.unit <- TRUE
+  }
+  if (is.null(result.at)) {
+    result.at <- if (isTRUE(overall.per.unit)) 1 else {
+      xref <- out$reference$curve
+      mid  <- dr_percentile_doses(out$frame$dose, xref, 0.5)
+      if (!length(mid)) {
+        stop("easydr: no dose above the reference ", xref, " to compare ",
+             "with. Give result.at = c(dose, reference).", call. = FALSE)
+      }
+      c(mid, xref)
+    }
+  }
   out$result_at <- dr_check_result_at(result.at, overall.per.unit)
 
   # An Emax curve is fitted to answer "which dose", so its target doses are

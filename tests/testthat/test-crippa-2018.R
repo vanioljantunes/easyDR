@@ -41,7 +41,7 @@ test_that("a moment estimate of zero heterogeneity is really zero", {
 test_that("increment is one positive number", {
   f <- easydr(alcohol_cvd, sm = "RR", shape = "linear", dose.unit = "g/day")
   expect_error(easyDR:::dr_pooled_at(f, increment = 0), "positive number")
-  a <- easyDR:::dr_pooled_at(f)
+  a <- easyDR:::dr_pooled_at(f, "per.unit")
   b <- easyDR:::dr_pooled_at(f, increment = 10)
   expect_equal(b$est, 10 * a$est)
 })

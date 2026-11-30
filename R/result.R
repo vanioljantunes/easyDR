@@ -65,7 +65,8 @@ dr_result <- function(fit, prep, sm, dose_unit, at, level, proc, method, call,
          scale = if (ratio) "log" else "raw")
   }
 
-  doses <- if (is.null(at)) {
+  doses_default <- is.null(at)
+  doses <- if (doses_default) {
     dr_default_doses(frame$dose, xref)
   } else {
     sort(unique(c(xref, at)))
@@ -104,6 +105,7 @@ dr_result <- function(fit, prep, sm, dose_unit, at, level, proc, method, call,
       curve = curve,
       prediction = pred$pi,
       predicted  = pred$table,
+      doses_default = doses_default,
       counts = list(
         studies    = length(prep$studies),
         categories = nrow(frame),
@@ -136,8 +138,21 @@ dr_result <- function(fit, prep, sm, dose_unit, at, level, proc, method, call,
 #' @keywords internal
 #' @noRd
 dr_default_doses <- function(dose, xref) {
-  rng <- range(dose)
-  sort(unique(c(xref, signif(seq(rng[1], rng[2], length.out = 5), 4))))
+  sort(unique(c(xref, dr_percentile_doses(dose, xref))))
+}
+
+#' The doses on given percentiles of the reported doses
+#'
+#' Only doses above the reference count: with many studies starting at zero,
+#' a percentile taken over every row lands on the reference and reports
+#' "0 against 0". Rounded to three significant figures, the way they print.
+#'
+#' @keywords internal
+#' @noRd
+dr_percentile_doses <- function(dose, xref, probs = c(0.25, 0.50, 0.75)) {
+  above <- dose[is.finite(dose) & dose > xref]
+  if (!length(above)) return(numeric(0))
+  unique(signif(stats::quantile(above, probs, names = FALSE, type = 7), 3))
 }
 
 #' Round and pad a number for printing

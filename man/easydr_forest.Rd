@@ -6,8 +6,8 @@
 \usage{
 easydr_forest(
   x,
-  at = "per.unit",
-  increment = 1,
+  at = NULL,
+  increment = NULL,
   main = NULL,
   xlab = NULL,
   xlim = NULL,
@@ -32,15 +32,17 @@ easydr_forest(
 \arguments{
 \item{x}{a fitted result from \code{\link[=easydr]{easydr()}}.}
 
-\item{at}{what each study reports: \code{"per.unit"} (the default), the effect
-per \code{increment} of dose, which is the study's slope times the increment
-for a straight line and the reference plus the increment against the
-reference for any other shape; or \code{c(numerator, denominator)}, one dose
-against another. The forest does not follow \code{result.at} of the fit.}
+\item{at}{what each study reports. \code{NULL} (the default) follows
+\code{result.at} of the fit, which by default is the middle dose (50th
+percentile) against the reference. \code{"per.unit"} gives the effect per
+\code{increment} of dose, the study's slope times the increment for a
+straight line and the reference plus the increment against the reference
+for any other shape; \code{c(numerator, denominator)} gives one dose against
+another.}
 
-\item{increment}{the step the per-unit effect is reported for, 1 by
-default. \code{increment = 100} reports each study and the pooled estimate per
-100 units of dose, as many papers do; ignored when \code{at} is a number.}
+\item{increment}{the step for \code{at = "per.unit"}, 1 when \code{NULL}.
+\code{increment = 100} reports each study and the pooled estimate per 100
+units of dose, as many papers do.}
 
 \item{main}{plot title, drawn left-aligned above the figure. \code{NULL} writes
 one from the fit; \code{FALSE} draws none.}

@@ -22,14 +22,16 @@
 #' stops.
 #'
 #' @param x a fitted result from [easydr()].
-#' @param at what each study reports: `"per.unit"` (the default), the effect
-#'   per `increment` of dose, which is the study's slope times the increment
-#'   for a straight line and the reference plus the increment against the
-#'   reference for any other shape; or `c(numerator, denominator)`, one dose
-#'   against another. The forest does not follow `result.at` of the fit.
-#' @param increment the step the per-unit effect is reported for, 1 by
-#'   default. `increment = 100` reports each study and the pooled estimate per
-#'   100 units of dose, as many papers do; ignored when `at` is a number.
+#' @param at what each study reports. `NULL` (the default) follows
+#'   `result.at` of the fit, which by default is the middle dose (50th
+#'   percentile) against the reference. `"per.unit"` gives the effect per
+#'   `increment` of dose, the study's slope times the increment for a
+#'   straight line and the reference plus the increment against the reference
+#'   for any other shape; `c(numerator, denominator)` gives one dose against
+#'   another.
+#' @param increment the step for `at = "per.unit"`, 1 when `NULL`.
+#'   `increment = 100` reports each study and the pooled estimate per 100
+#'   units of dose, as many papers do.
 #' @param main plot title, drawn left-aligned above the figure. `NULL` writes
 #'   one from the fit; `FALSE` draws none.
 #' @param xlab label under the effect axis. `NULL` writes one from `sm`.
@@ -93,7 +95,7 @@
 #' @param width,height the size of the saved figure in inches. `NULL` lets
 #'   easyDR measure the figure and choose a size that fits it.
 #' @export
-easydr_forest <- function(x, at = "per.unit", increment = 1, main = NULL, xlab = NULL, xlim = NULL,
+easydr_forest <- function(x, at = NULL, increment = NULL, main = NULL, xlab = NULL, xlim = NULL,
                           order = c("data", "effect", "weight", "study"),
                           subgroup = NULL, digits = 3, legend = NULL,
                           just = "center", smlab = NULL,
@@ -108,7 +110,10 @@ easydr_forest <- function(x, at = "per.unit", increment = 1, main = NULL, xlab =
   # dr_study_effects() is what refuses a caller who passed something that is
   # not a fit, so it runs first: reading x$subgroup off a character vector
   # fails with a message about the `$` operator instead.
-  e   <- dr_study_effects(x, at, what = "a forest plot", increment = increment)
+  # Resolved once, so every subgroup subtotal reports the same contrast.
+  at  <- dr_result_at(x, if (is.null(at) && !is.null(increment)) "per.unit" else at,
+                      increment)
+  e   <- dr_study_effects(x, at, what = "a forest plot")
   use_sub <- dr_use_subgroups(x, subgroup, "easydr_forest()")
   tab <- e$table
   tab <- switch(order,
@@ -166,7 +171,7 @@ easydr_forest <- function(x, at = "per.unit", increment = 1, main = NULL, xlab =
         plan <- rbind(plan, mk("note", "",
                                note = paste0("  not fitted: ", reason)))
       } else {
-        pl <- dr_pooled_at(f, at, increment)
+        pl <- dr_pooled_at(f, at)
         plan <- rbind(
           plan,
           mk("subtotal", "  Subtotal", "bold", pl$est, pl$lb, pl$ub,

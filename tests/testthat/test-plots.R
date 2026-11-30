@@ -15,7 +15,7 @@ bin_fit <- function(shape = "linear", ...) {
 test_that("the forest rows are the engine's own first-stage estimates", {
   local_null_device()
   fit <- bin_fit()
-  f   <- easydr_forest(fit)
+  f   <- easydr_forest(fit, at = "per.unit")
 
   expect_equal(nrow(f$table), 8L)
   expect_equal(f$table$study, unique(as.character(fit$frame$studlab)))
@@ -317,7 +317,7 @@ test_that("a p value carries its own operator, so none reads p = < 0.001", {
 test_that("the curve's corner box is the fit's own result", {
   local_null_device()
   fit <- bin_fit(at = c(10, 25, 50))
-  box <- easyDR:::dr_pooled_at(fit)
+  box <- easyDR:::dr_pooled_at(fit, "per.unit")
   # A one-term shape reports its slope, and that is what the fit printed.
   expect_true(is.na(box$at))
   expect_equal(box$est, fit$slope$estimate)
@@ -330,7 +330,7 @@ test_that("a curve has no single slope, so the box names its dose", {
   local_null_device()
   rcs <- bin_fit("rcs", at = c(1, 10, 25, 50))
   # Per unit by default: one unit above the reference against the reference.
-  box <- easyDR:::dr_pooled_at(rcs)
+  box <- easyDR:::dr_pooled_at(rcs, "per.unit")
   expect_equal(box$at, 1)
   expect_match(box$label, "^At 1 g/day vs 0$")
   row <- rcs$predicted[rcs$predicted$dose == 1, ]

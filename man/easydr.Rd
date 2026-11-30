@@ -28,8 +28,9 @@ easydr(
   ed50 = NULL,
   steepness = NULL,
   at = NULL,
-  overall.per.unit = TRUE,
-  result.at = 1,
+  overall.per.unit = FALSE,
+  result.at = NULL,
+  reference = NULL,
   grid = NULL,
   dose.unit = NULL,
   level = 0.95,
@@ -123,21 +124,26 @@ by the one-stage maximum likelihood of a grid of candidates, the same
 rule that chooses \code{powers}, and the information criteria charge for it.
 A value you supply is held fixed, in the fit and in every bootstrap draw.}
 
-\item{at}{Doses to report predicted effects at. \code{NULL} uses a five-point
-grid across the observed dose range.}
+\item{at}{Doses to report predicted effects at. \code{NULL} uses the doses on
+the 25th, 50th and 75th percentiles of the doses above the reference.}
 
-\item{overall.per.unit}{\code{TRUE} (the default) reports every effect per
+\item{overall.per.unit}{\code{FALSE} (the default) reports one dose against
+another, the two given in \code{result.at}. \code{TRUE} reports every effect per
 increment of dose, the increment given in \code{result.at}: the slope times
 the increment for a straight line, the reference plus the increment
-against the reference for any other shape. \code{FALSE} reports one dose
-against another, the two given in \code{result.at}.}
+against the reference for any other shape.}
 
-\item{result.at}{with \code{overall.per.unit = TRUE}, the increment, one number,
-1 by default (\code{result.at = 100} gives "per 100 g/day"). With
-\code{overall.per.unit = FALSE}, two doses, \code{c(numerator, denominator)}, such
-as \code{c(3, 0)}. \code{\link[=easydr_curve]{easydr_curve()}}, \code{\link[=easydr_compare_shapes]{easydr_compare_shapes()}},
-\code{\link[=easydr_knot_sensitivity]{easydr_knot_sensitivity()}} and \code{\link[=easydr_funnel]{easydr_funnel()}} follow it.
-\code{\link[=easydr_forest]{easydr_forest()}} does not: a forest compares studies per unit of dose.}
+\item{result.at}{with \code{overall.per.unit = FALSE}, two doses,
+\code{c(numerator, denominator)}, such as \code{c(3, 0)}; \code{NULL} (the default)
+compares the dose on the 50th percentile of the doses above the
+reference with the reference. With \code{overall.per.unit = TRUE}, the
+increment, one number, 1 when \code{NULL} (\code{result.at = 100} gives "per 100
+g/day"). \code{\link[=easydr_curve]{easydr_curve()}}, \code{\link[=easydr_forest]{easydr_forest()}}, \code{\link[=easydr_loo]{easydr_loo()}},
+\code{\link[=easydr_compare_shapes]{easydr_compare_shapes()}}, \code{\link[=easydr_knot_sensitivity]{easydr_knot_sensitivity()}} and
+\code{\link[=easydr_funnel]{easydr_funnel()}} follow it.}
+
+\item{reference}{the dose every predicted effect is measured against.
+\code{NULL} (the default) uses the lowest reference dose the studies report.}
 
 \item{grid}{Doses for the curve table on the result, which \code{\link[=easydr_curve]{easydr_curve()}}
 draws. \code{NULL} uses 20 points across the observed range.}

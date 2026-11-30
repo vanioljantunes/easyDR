@@ -47,14 +47,14 @@ test_that("a one-stage curve names its stage and reports no I2", {
 
 test_that("a curve's headline per increment is the linear trend of its studies", {
   x   <- fit_rcs()
-  hl  <- easyDR:::dr_curve_headline(x)
+  hl  <- easyDR:::dr_curve_headline(x, "per.unit")
   lin <- easydr(alcohol_cancer, sm = "IRR", shape = "linear",
                 dose.unit = "g/day")
   expect_true(hl$trend)
   expect_match(hl$label, "^Per 1 g/day increase \\(linear trend\\)$")
   expect_equal(hl$pooled$est, lin$slope$estimate, tolerance = 1e-6)
   # A straight line reports its own slope, with no trend label.
-  hl_lin <- easyDR:::dr_curve_headline(lin)
+  hl_lin <- easyDR:::dr_curve_headline(lin, "per.unit")
   expect_false(hl_lin$trend)
   expect_match(hl_lin$label, "^Per 1 g/day increase$")
   # A dose contrast keeps the curve's own contrast wording.

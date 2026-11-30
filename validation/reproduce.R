@@ -18,7 +18,7 @@ summary(fit)
 
 # The rows behind the forest plot, with weights. The figure is drawn and the
 # table prints itself; the stored values keep full precision.
-easydr_forest(fit)$table
+easydr_forest(fit, at = "per.unit")$table
 
 # Small-study effects. Egger's regression, printed as a test result with its
 # power warning. Deeks' test belongs to diagnostic test accuracy.

@@ -271,7 +271,9 @@ easydr_curve <- function(x, main = NULL, xlab = NULL, ylab = NULL,
       unit_r <- if (is.null(x$dose_unit)) "" else paste0(" ", x$dose_unit)
       dr_curve_table_grob(
         dt, title = paste0("Predicted ", dr_sm_label(x$sm), "s by dose"),
-        note = paste0("Compared with ", dr_num_lab(xref), unit_r))
+        note = paste0(if (is.null(results.table) && isTRUE(x$doses_default))
+                        "Doses on the 25th, 50th and 75th percentiles \u00b7 ",
+                      "Compared with ", dr_num_lab(xref), unit_r))
     }
   } else {
     NULL
@@ -313,12 +315,11 @@ easydr_curve <- function(x, main = NULL, xlab = NULL, ylab = NULL,
     st <- function(size, col, gap) list(size = size, col = col,
                                         strong_col = "black", sep_col = "grey70",
                                         gap = gap)
-    dr_rich_grob(dr_rich_lines(
-      dr_curve_subtitle_tokens(x, result.at, digits, wald = wald,
-                               deviance = deviance, subgroup = use_sub,
-                               r2adj = r2adj),
-      list(st(7.5, "grey40", 0), st(8.5, "grey20", 6)),
-      dev_w * 2.54 - 1))
+    tok <- dr_curve_subtitle_tokens(x, result.at, digits, wald = wald,
+                                    deviance = deviance, subgroup = use_sub,
+                                    r2adj = r2adj)
+    styles <- list(st(7.5, "grey40", 0), st(8.5, "grey20", 6), st(8.5, "grey20", 1))
+    dr_rich_grob(dr_rich_lines(tok, styles[seq_along(tok)], dev_w * 2.54 - 1))
   } else {
     NULL
   }
@@ -554,6 +555,19 @@ dr_curve_subtitle_tokens <- function(x, at = NULL, digits = 3, wald = TRUE,
     } else "Subgroup interaction test not available"))
   }
 
+  # A straight line has one slope, so its per-increase effect is a fact of
+  # the fit and sits between what the curve is and how well it fits.
+  if (identical(x$shape$name, "linear")) {
+    spec <- dr_result_at(x, at)
+    if (!identical(spec$type, "increment")) spec <- list(type = "increment", value = 1)
+    hl <- dr_curve_headline(x, spec, digits)
+    return(list(sep(as.list(info)),
+                list(list(text = paste0(hl$label, ":"), space = FALSE),
+                     list(text = hl$est, strong = TRUE, space = TRUE),
+                     list(text = hl$ci, space = TRUE),
+                     list(text = hl$p, strong = TRUE, space = TRUE)),
+                sep(perf)))
+  }
   list(sep(as.list(info)), sep(perf))
 }
 

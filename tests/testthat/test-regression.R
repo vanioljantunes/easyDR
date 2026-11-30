@@ -9,6 +9,15 @@
 # If one of these fails, the fix belongs in the code. Re-capturing the fixture
 # to make it pass would be deleting the evidence.
 
+# The default doses changed on 2026-11-30, by the operator's decision, from a
+# five-point grid across the range to the 25th, 50th and 75th percentiles. The
+# fixtures predate that, so the calls name the old grid; every other printed
+# line must still match byte for byte.
+old_grid <- function(dose) {
+  rng <- range(dose)
+  setdiff(signif(seq(rng[1], rng[2], length.out = 5), 4), 0)
+}
+
 compare_fixture <- function(fixture, fit) {
   path <- testthat::test_path("fixtures", fixture)
   skip_if_not(file.exists(path), paste("missing fixture", fixture))
@@ -22,14 +31,16 @@ test_that("the feature 001 binary linear output is byte for byte unchanged", {
     "feature001-linear-bin.txt",
     # The call the fixture was captured from, with the default doses. Changing
     # the call here would compare two different things and prove nothing.
-    easydrbin(alcohol_cancer, sm = "IRR", dose.unit = "g/day")
+    easydrbin(alcohol_cancer, sm = "IRR", dose.unit = "g/day",
+              at = old_grid(alcohol_cancer$dose))
   )
 })
 
 test_that("the feature 001 continuous linear output is byte for byte unchanged", {
   compare_fixture(
     "feature001-linear-cont.txt",
-    easydrcont(aripiprazole, sm = "SMD", dose.unit = "mg/day")
+    easydrcont(aripiprazole, sm = "SMD", dose.unit = "mg/day",
+               at = old_grid(aripiprazole$dose))
   )
 })
 
