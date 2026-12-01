@@ -1239,7 +1239,9 @@ dr_curve_table_grob <- function(dt, title, note, base_size = 8.5,
   nat <- vapply(seq_len(nc), function(j) {
     max(meas(names(dt)[j], "plain"), meas(dt[[j]], if (j == 1L) "bold" else "plain"))
   }, numeric(1))
-  rel <- nat + mean(nat)
+  # Widths follow the text, so a long cell (studies and participants) is not
+  # squeezed to make room for a short label column.
+  rel <- nat + 0.4
   row_h <- 2.3 * base_size
   hdr_h <- 2.1 * base_size
   ttl_h <- 2.6 * base_size
