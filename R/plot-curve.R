@@ -1277,8 +1277,9 @@ dr_curve_table_grob <- function(dt, title, note, base_size = 8.5,
 #' overall fit, one row per result
 #'
 #' The first row is the effect per increment (or the dose contrast asked
-#' for) with its interval and p value; then heterogeneity (I2 and the Q
-#' test), the deviance test and the adjusted R2.
+#' for) with its interval and p value; then the studies and participants
+#' behind each fit, heterogeneity (I2 and the Q test), and one model-fit row
+#' with the non-linearity test, the deviance test and the adjusted R2.
 #'
 #' @keywords internal
 #' @noRd
@@ -1303,27 +1304,38 @@ dr_subgroup_summary <- function(x, at = NULL, digits = 3) {
       sprintf("I\u00b2 = %.1f%%; Q test %s", h$i2, dr_p_lab(h$p))
     } else "I\u00b2 not estimable"
   }
-  dev <- function(f) {
-    g <- f$gof
-    if (!is.null(g) && !identical(g$available, FALSE) && !is.null(g$p) &&
-        is.finite(g$p)) {
-      dr_p_lab(g$p)
-    } else "not available"
+  # People and person-time are different counts, so they are not added up.
+  who <- function(f) {
+    fr <- f$frame
+    big <- function(v) format(round(v), big.mark = ",", scientific = FALSE, trim = TRUE)
+    is_pt <- fr$type %in% "ir"
+    paste(c(paste(f$counts$studies, "studies"),
+            if (any(!is_pt) && all(is.finite(fr$n[!is_pt])))
+              paste(big(sum(fr$n[!is_pt])), "participants"),
+            if (any(is_pt) && all(is.finite(fr$n[is_pt])))
+              paste(big(sum(fr$n[is_pt])), "person-years")), collapse = "; ")
   }
-  r2 <- function(f) {
-    g <- f$gof
-    if (!is.null(g) && !identical(g$available, FALSE) && !is.null(g$r2adj) &&
-        is.finite(g$r2adj)) {
-      formatC(g$r2adj, format = "f", digits = 2)
-    } else "not available"
+  fit <- function(f) {
+    nl <- f$nonlinearity
+    g  <- f$gof
+    ok <- !is.null(g) && !identical(g$available, FALSE)
+    paste0("Non-linearity ",
+           if (isTRUE(nl$estimable)) dr_p_lab(nl$p) else "n/a",
+           "; deviance ",
+           if (ok && !is.null(g$p) && is.finite(g$p)) dr_p_lab(g$p) else "n/a",
+           "; R\u00b2adj ",
+           if (ok && !is.null(g$r2adj) && is.finite(g$r2adj))
+             formatC(g$r2adj, format = "f", digits = 2) else "n/a")
   }
   out <- data.frame(` ` = c(sub(" [(]linear trend[)]$", "", hl0$label),
-                            "Heterogeneity", "Deviance", "Adjusted R\u00b2"),
+                            "Studies", "Heterogeneity", "Model fit"),
                     check.names = FALSE, stringsAsFactors = FALSE)
   for (lv in names(fits)) {
     f <- fits[[lv]]
-    out[[lv]] <- c(eff(f), het(f), dev(f), r2(f))
+    out[[lv]] <- c(eff(f), who(f), het(f), fit(f))
   }
-  if (all(vapply(fits, dr_one_stage, logical(1)))) out <- out[-2L, , drop = FALSE]
+  if (all(vapply(fits, dr_one_stage, logical(1)))) {
+    out <- out[out[[1L]] != "Heterogeneity", , drop = FALSE]
+  }
   out
 }
