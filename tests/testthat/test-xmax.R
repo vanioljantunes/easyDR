@@ -33,3 +33,20 @@ test_that("xmax refuses an extremum on the edge of the observed doses", {
   expect_lt(fit$nonlinearity$p, 0.05)
   expect_match(dr_xmax(fit)$note, "monotonic")
 })
+
+test_that("the overall association test matches the linear slope and skips Emax", {
+  path <- testthat::test_path("..", "..", "book", "data", "easydr-data.xlsx")
+  skip_if_not(file.exists(path))
+  d <- as.data.frame(readxl::read_excel(path, sheet = "Larsson_2011"))
+  lin <- easydr(d, sm = "RR", shape = "linear", dose.unit = "cups/day")
+  ov <- dr_overall_test(lin)
+  expect_true(ov$estimable)
+  expect_equal(ov$df, 1L)
+  # One term: the overall test is the slope's own test.
+  expect_equal(ov$p, dr_pooled_at(lin, list(type = "increment", value = 1))$p,
+               tolerance = 1e-6)
+  rcs <- easydr(d, sm = "RR", shape = "rcs", dose.unit = "cups/day")
+  expect_equal(dr_overall_test(rcs)$df, 2L)
+  em <- suppressMessages(easydr(d, sm = "RR", shape = "emax", dose.unit = "cups/day"))
+  expect_false(dr_overall_test(em)$estimable)
+})

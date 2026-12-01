@@ -113,9 +113,11 @@ shapes without knots.}
 \item{grid}{\code{FALSE}, the default, draws the panel without grid lines.
 \code{TRUE} adds the major grid.}
 
-\item{subtitle}{\code{TRUE}, the default, writes two lines under the title,
+\item{subtitle}{\code{TRUE}, the default, writes lines under the title,
 items separated by " · ": the pooling stage, the shape, the number of
-studies and of participants and person-years; and the model's
+studies and of participants and person-years; the overall association
+(the Wald test that every dose coefficient is zero; not available for
+Emax shapes); and the model's
 performance (I², the Q test, the linearity and deviance tests as p
 values, and the adjusted R², see \code{wald}, \code{deviance} and \code{r2adj}). A
 one-stage fit reports no I² or Q test. The effects themselves are in the

@@ -71,9 +71,11 @@
 #'   shapes without knots.
 #' @param grid `FALSE`, the default, draws the panel without grid lines.
 #'   `TRUE` adds the major grid.
-#' @param subtitle `TRUE`, the default, writes two lines under the title,
+#' @param subtitle `TRUE`, the default, writes lines under the title,
 #'   items separated by " · ": the pooling stage, the shape, the number of
-#'   studies and of participants and person-years; and the model's
+#'   studies and of participants and person-years; the overall association
+#'   (the Wald test that every dose coefficient is zero; not available for
+#'   Emax shapes); and the model's
 #'   performance (I², the Q test, the linearity and deviance tests as p
 #'   values, and the adjusted R², see `wald`, `deviance` and `r2adj`). A
 #'   one-stage fit reports no I² or Q test. The effects themselves are in the
@@ -312,6 +314,12 @@ easydr_curve <- function(x, main = NULL, xlab = NULL, ylab = NULL,
     foot_r   <- grid::unit(marg[["right"]], "cm")
     panel_cm <- dev_w * 2.54 - sum(marg)
     if (length(foot)) foot <- dr_wrap_text(foot, dev_w * 2.54 - 1.2, 7.5)
+    # The table spans the panel: it starts and ends where the panel box does.
+    # dr_curve_table_grob() frames its columns with a margin column each side.
+    if (inherits(tg, "gtable") && !is.null(attr(tg, "natural_in"))) {
+      tg$widths[1L] <- foot_x
+      tg$widths[length(tg$widths)] <- foot_r
+    }
   }
   # Caption, a thin rule, then the table: one block under the panel, so the
   # numbers read as part of the figure rather than as a second one.
@@ -332,7 +340,8 @@ easydr_curve <- function(x, main = NULL, xlab = NULL, ylab = NULL,
     tok <- dr_curve_subtitle_tokens(x, result.at, digits, wald = wald,
                                     deviance = deviance, subgroup = use_sub,
                                     r2adj = r2adj)
-    styles <- list(st(7.5, "grey40", 0), st(8.5, "grey20", 6), st(8.5, "grey20", 1))
+    styles <- c(list(st(7.5, "grey40", 0), st(8.5, "grey20", 6)),
+                rep(list(st(8.5, "grey20", 1)), max(0L, length(tok) - 2L)))
     dr_rich_grob(dr_rich_lines(tok, styles[seq_along(tok)], dev_w * 2.54 - 1))
   } else {
     NULL
@@ -569,6 +578,14 @@ dr_curve_subtitle_tokens <- function(x, at = NULL, digits = 3, wald = TRUE,
     } else "Subgroup interaction test not available"))
   }
 
+  # The overall association comes first among the tests: is there any
+  # dose-response relation before asking about its shape (Crippa and Orsini,
+  # 2016)?
+  ov <- dr_overall_test(x)
+  overall <- sep(list(if (isTRUE(ov$estimable)) {
+    list("Overall association (Wald test)", pv(ov$p))
+  } else "Overall association test not available"))
+
   # A straight line has one slope, so its per-increase effect is a fact of
   # the fit and sits between what the curve is and how well it fits.
   if (identical(x$shape$name, "linear")) {
@@ -580,9 +597,9 @@ dr_curve_subtitle_tokens <- function(x, at = NULL, digits = 3, wald = TRUE,
                      list(text = hl$est, strong = TRUE, space = TRUE),
                      list(text = hl$ci, space = TRUE),
                      list(text = hl$p, strong = TRUE, space = TRUE)),
-                sep(perf)))
+                overall, sep(perf)))
   }
-  list(sep(as.list(info)), sep(perf))
+  list(sep(as.list(info)), overall, sep(perf))
 }
 
 #' Build the curve panel, without drawing it
@@ -937,7 +954,8 @@ dr_curve_panel <- function(x, main = NULL, xlab = NULL, ylab = NULL,
                    legend.box.spacing = grid::unit(6, "pt"),
                    legend.spacing.x = grid::unit(18, "pt"),
                    legend.justification = "left",
-                   legend.location = "plot",
+                   # The key starts where the panel box starts.
+                   legend.location = "panel",
                    legend.margin = ggplot2::margin(0, 0, 0, 0),
                    legend.key.width = grid::unit(if (use_sub) 22 else 12, "pt"),
                    legend.key.height = grid::unit(if (use_sub) 10 else 12, "pt"),

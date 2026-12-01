@@ -213,6 +213,38 @@ dr_moderator_test <- function(fit, terms) {
        terms = terms)
 }
 
+#' The overall association, from the engine's own Wald test
+#'
+#' All dose terms tested jointly against zero (H0: beta = 0): is there any
+#' dose-response relation at all, before its shape is asked about (Crippa and
+#' Orsini, 2016). Moderator columns of a subgroup fit are not dose terms and
+#' are left out.
+#'
+#' @keywords internal
+#' @noRd
+dr_overall_test <- function(x) {
+  k <- x$shape$terms
+  if (is.null(x$fit) || is.null(k) || k < 1L) {
+    return(list(estimable = FALSE, reason = "no dose terms to test"))
+  }
+  # Under Emax = 0 the ED50 is not identified, so a Wald test on Emax is not
+  # a valid test of no association.
+  if (x$shape$name %in% c("emax", "hyperbolic_emax")) {
+    return(list(estimable = FALSE,
+                reason = "ED50 is not identified when there is no association"))
+  }
+  w <- try(dosresmeta::waldtest(b = coef(x$fit), Sigma = vcov(x$fit),
+                                Terms = seq_len(k)), silent = TRUE)
+  if (inherits(w, "try-error")) {
+    return(list(estimable = FALSE,
+                reason = "the engine could not test the dose terms"))
+  }
+  list(estimable = TRUE,
+       chi2 = as.numeric(w$chitest["chi2"]),
+       df   = as.integer(w$chitest["df"]),
+       p    = as.numeric(w$chitest["P"]))
+}
+
 #' Departure from linearity, from the engine's own Wald test
 #'
 #' With more than one term the nonlinear terms can be tested jointly against
