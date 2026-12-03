@@ -1308,6 +1308,9 @@ dr_subgroup_summary <- function(x, at = NULL, digits = 3) {
   fits <- fits[!vapply(fits, is.null, logical(1))]
   back <- if (x$ratio) exp else identity
   fmt  <- function(v) format(round(back(v), digits), nsmall = digits)
+  # One contrast for every column: each level's fit carries its own default,
+  # which reported a per-unit trend under the overall's "At 3 vs 0" label.
+  at   <- dr_result_at(x, at)
   hl0  <- dr_curve_headline(x, at, digits)
   eff <- function(f) {
     h <- dr_curve_headline(f, at, digits)

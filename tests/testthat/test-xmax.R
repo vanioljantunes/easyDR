@@ -50,3 +50,17 @@ test_that("the overall association test matches the linear slope and skips Emax"
   em <- suppressMessages(easydr(d, sm = "RR", shape = "emax", dose.unit = "cups/day"))
   expect_false(dr_overall_test(em)$estimable)
 })
+
+test_that("the subgroup table compares every level at the overall's doses", {
+  path <- testthat::test_path("..", "..", "book", "data", "easydr-data.xlsx")
+  skip_if_not(file.exists(path))
+  d <- as.data.frame(readxl::read_excel(path, sheet = "Larsson_2011"))
+  fs <- easydr(d, sm = "RR", shape = "rcs", knots = c(0.25, 0.5, 0.75),
+               dose.unit = "cups/day", subgroup = "nordic")
+  tab <- dr_subgroup_summary(fs, digits = 2)
+  for (lv in names(fs$subgroup$fits)) {
+    want <- easydr_table(fs$subgroup$fits[[lv]], doses = 3)
+    got  <- as.numeric(sub(" .*", "", tab[[lv]][1L]))
+    expect_equal(got, want[[2L]][want[[1L]] == 3], tolerance = 0.006)
+  }
+})
