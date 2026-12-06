@@ -536,3 +536,36 @@ body.justify-text .pkey .k-item p {
 }
 body.justify-text figcaption p,
 body.justify-text .pform p { text-align: left; hyphens: manual; }
+
+// ---- section bars --------------------------------------------------------
+// The current subsection stays pinned above the reading column, and the next
+// one waits at the bottom. Both are links (section-bar.html).
+.section-bar {
+  position: fixed;
+  z-index: 1030;
+  box-sizing: border-box;
+  display: block;
+  padding: 7px 15px;
+  font-size: 15px;
+  line-height: 1.35;
+  color: $body-color;
+  text-decoration: none;
+  background: rgba(255, 254, 250, 0.96);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  backdrop-filter: blur(3px);
+}
+.section-bar[hidden] { display: none; }
+.section-bar:hover { color: $link-color; }
+.section-bar b { color: $link-color; font-weight: 600; margin-right: 4px; }
+.section-bar.top { top: 0; border-bottom: 1px solid #e2e6ea; font-weight: 500; }
+.section-bar.next { bottom: 0; border-top: 1px solid #e2e6ea; color: #5f6b72; }
+.section-bar.next .sb-k {
+  font-family: $font-family-monospace;
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  margin-right: 6px;
+}
+@media print { .section-bar { display: none !important; } }

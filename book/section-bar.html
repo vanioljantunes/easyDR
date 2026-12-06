@@ -1,0 +1,56 @@
+<!-- Section bars: the current subsection pinned at the top of the reading
+     column, the next one pinned at the bottom. Each is a link to its heading. -->
+<a id="sb-top" class="section-bar top" href="#" hidden></a>
+<a id="sb-next" class="section-bar next" href="#" hidden></a>
+<script>
+(function () {
+  const main = document.querySelector('main.content');
+  if (!main) return;
+  const heads = Array.from(main.querySelectorAll('h2.anchored, h3.anchored'))
+    .filter(h => h.id || (h.parentElement && h.parentElement.id));
+  if (heads.length < 2) return;
+  const top = document.getElementById('sb-top');
+  const next = document.getElementById('sb-next');
+  // Quarto marks bare '#' links as external at load; these stay in the page.
+  for (const el of [top, next]) { el.removeAttribute('target'); el.removeAttribute('rel'); }
+  const idOf = h => h.id || h.parentElement.id;
+  const label = h => {
+    const num = h.querySelector('.header-section-number');
+    const text = Array.from(h.childNodes)
+      .filter(n => !(n.classList && (n.classList.contains('header-section-number') || n.classList.contains('anchorjs-link'))))
+      .map(n => n.textContent).join('').trim();
+    return (num ? '<b>' + num.textContent + '</b> ' : '') + text;
+  };
+  const go = h => e => {
+    e.preventDefault();
+    const y = h.getBoundingClientRect().top + window.scrollY - 48;
+    window.scrollTo({ top: y, behavior: 'smooth' });
+    history.replaceState(null, '', '#' + idOf(h));
+  };
+  let cur = -2;
+  function place() {
+    const r = main.getBoundingClientRect();
+    for (const el of [top, next]) { el.style.left = r.left + 'px'; el.style.width = r.width + 'px'; }
+  }
+  function update() {
+    // The current section is the last heading that has scrolled past the top.
+    let i = -1;
+    for (let k = 0; k < heads.length; k++) {
+      if (heads[k].getBoundingClientRect().top < 60) i = k; else break;
+    }
+    if (i !== cur) {
+      cur = i;
+      if (i >= 0) { top.innerHTML = label(heads[i]); top.href = '#' + idOf(heads[i]); top.onclick = go(heads[i]); }
+      const n = heads[i + 1];
+      if (n) { next.innerHTML = '<span class="sb-k">Next</span> ' + label(n); next.href = '#' + idOf(n); next.onclick = go(n); }
+    }
+    top.hidden = i < 0;
+    const n = heads[i + 1];
+    // The next bar steps aside once its heading is on screen.
+    next.hidden = !n || n.getBoundingClientRect().top < window.innerHeight - 40;
+  }
+  place(); update();
+  window.addEventListener('scroll', update, { passive: true });
+  window.addEventListener('resize', () => { place(); update(); });
+})();
+</script>

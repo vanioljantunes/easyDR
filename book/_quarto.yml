@@ -39,6 +39,7 @@ format:
       - theme.scss
     toc: true
     toc-depth: 3
+    toc-expand: true
     toc-location: right
     toc-title: "In this chapter"
     number-sections: true
@@ -46,6 +47,7 @@ format:
     code-overflow: wrap
     link-external-newwindow: true
     anchor-sections: true
+    include-after-body: section-bar.html
     include-in-header:
       - text: |
           <link rel="preconnect" href="https://fonts.googleapis.com">
