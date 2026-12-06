@@ -39,7 +39,7 @@ format:
       - theme.scss
     toc: true
     toc-depth: 2
-    toc-location: left
+    toc-location: right
     toc-title: "In this chapter"
     number-sections: true
     code-copy: true

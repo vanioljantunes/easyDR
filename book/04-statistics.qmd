@@ -200,18 +200,75 @@ names(ma)
 The method is older than most of the software that runs it, and it grew in
 steps. Each step solved one problem the previous one left open.
 
-| Year | Step | Source |
-|:---|:---|:---|
-| 1992 | Rebuilt the covariance between the correlated log relative risks of one study from its cases and totals per category. | Greenland, 1992; Methods for trend estimation from summarized dose-response data, with applications to meta-analysis; 10.1093/oxfordjournals.aje.a116237 |
-| 1993 | First pooled the dose-response trends of many studies in two stages, with meta-regression for study features. | Berlin, 1993; Meta-analysis of epidemiologic dose-response data; 10.1097/00001648-199305000-00005 |
-| 2008 | A second way to rebuild the covariance, which also lets a study change its reference category. | Hamling, 2008; Facilitating meta-analyses by deriving relative effect and precision estimates for alternative comparisons from a set of estimates presented by exposure level or disease category; 10.1002/sim.3013 |
-| 2012 | The two-stage multivariate model with restricted cubic splines, and a check of both covariance methods. | Orsini, 2012; Meta-analysis for linear and nonlinear dose-response relations: examples, an evaluation of approximations, and software; 10.1093/aje/kwr265 |
-| 2016 | Took the method to continuous outcomes: the covariance of mean differences and standardised mean differences that share a control arm. | Crippa, 2016; Dose-response meta-analysis of differences in means; 10.1186/s12874-016-0189-0 |
-| 2016 | Put covariance, pooling, splines, tests and predictions in one _R_ package, the engine under easyDR. | Crippa, 2016; Multivariate dose-response meta-analysis: the dosresmeta R package; 10.18637/jss.v072.c01 |
-| 2017 | Tools to judge the fit of a curve: the deviance, the adjusted $R^2$ and the decorrelated residual plot. | Discacciati, 2017; Goodness of fit tools for dose-response meta-analysis of binary outcomes; 10.1002/jrsm.1194 |
-| 2019 | A one-stage mixed model that keeps the studies with only 2 exposure levels, which two-stage drops. | Crippa, 2019; One-stage dose-response meta-analysis for aggregated data; 10.1177/0962280218773122 |
+::: {.timeline}
 
-We see two threads running through the table. One is the covariance, which
+::: {.tl-item}
+[1992]{.tl-year}
+
+[Rebuilt the covariance between the correlated log relative risks of one study from its cases and totals per category.]{.tl-step}
+
+[Greenland, 1992; Methods for trend estimation from summarized dose-response data, with applications to meta-analysis; [10.1093/oxfordjournals.aje.a116237](https://doi.org/10.1093/oxfordjournals.aje.a116237)]{.tl-src}
+:::
+
+::: {.tl-item}
+[1993]{.tl-year}
+
+[First pooled the dose-response trends of many studies in two stages, with meta-regression for study features.]{.tl-step}
+
+[Berlin, 1993; Meta-analysis of epidemiologic dose-response data; [10.1097/00001648-199305000-00005](https://doi.org/10.1097/00001648-199305000-00005)]{.tl-src}
+:::
+
+::: {.tl-item}
+[2008]{.tl-year}
+
+[A second way to rebuild the covariance, which also lets a study change its reference category.]{.tl-step}
+
+[Hamling, 2008; Facilitating meta-analyses by deriving relative effect and precision estimates for alternative comparisons from a set of estimates presented by exposure level or disease category; [10.1002/sim.3013](https://doi.org/10.1002/sim.3013)]{.tl-src}
+:::
+
+::: {.tl-item}
+[2012]{.tl-year}
+
+[The two-stage multivariate model with restricted cubic splines, and a check of both covariance methods.]{.tl-step}
+
+[Orsini, 2012; Meta-analysis for linear and nonlinear dose-response relations: examples, an evaluation of approximations, and software; [10.1093/aje/kwr265](https://doi.org/10.1093/aje/kwr265)]{.tl-src}
+:::
+
+::: {.tl-item}
+[2016]{.tl-year}
+
+[Took the method to continuous outcomes: the covariance of mean differences and standardised mean differences that share a control arm.]{.tl-step}
+
+[Crippa, 2016; Dose-response meta-analysis of differences in means; [10.1186/s12874-016-0189-0](https://doi.org/10.1186/s12874-016-0189-0)]{.tl-src}
+:::
+
+::: {.tl-item}
+[2016]{.tl-year}
+
+[Put covariance, pooling, splines, tests and predictions in one _R_ package, the engine under easyDR.]{.tl-step}
+
+[Crippa, 2016; Multivariate dose-response meta-analysis: the dosresmeta R package; [10.18637/jss.v072.c01](https://doi.org/10.18637/jss.v072.c01)]{.tl-src}
+:::
+
+::: {.tl-item}
+[2017]{.tl-year}
+
+[Tools to judge the fit of a curve: the deviance, the adjusted $R^2$ and the decorrelated residual plot.]{.tl-step}
+
+[Discacciati, 2017; Goodness of fit tools for dose-response meta-analysis of binary outcomes; [10.1002/jrsm.1194](https://doi.org/10.1002/jrsm.1194)]{.tl-src}
+:::
+
+::: {.tl-item}
+[2019]{.tl-year}
+
+[A one-stage mixed model that keeps the studies with only 2 exposure levels, which two-stage drops.]{.tl-step}
+
+[Crippa, 2019; One-stage dose-response meta-analysis for aggregated data; [10.1177/0962280218773122](https://doi.org/10.1177/0962280218773122)]{.tl-src}
+:::
+
+:::
+
+We see two threads running through the timeline. One is the covariance, which
 1992, 2008 and 2016 each extended to data the earlier version could not
 handle. The other is the pooling model, which went from two stages, to
 splines inside two stages, to one stage. The rest of this block takes both

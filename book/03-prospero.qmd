@@ -188,16 +188,36 @@ after some intake, reverses, or shows no trend at all. A protocol whose
 question is "is alcohol associated with cardiovascular disease" has registered
 the wrong review, and every field downstream inherits the error.
 
-> *To characterize the shape of the dose-response relationship (1) between
-> habitual alcohol intake, in grams of ethanol per day, (2) and the risk of
-> cardiovascular disease (3) in general adult populations. (4)*
+::: {.pform}
+[PROSPERO · draft answer]{.pf-head}
 
-1. **The shape of the association.** The review asks about a curve, not a yes
-   or no.
-2. **Exposure and its unit.** The dose is a quantity, and the unit is fixed
-   here, once.
-3. **One outcome.** One curve belongs to one outcome.
-4. **Target population.** Whom the curve describes.
+::: {.pf-box}
+[To characterize the shape of the dose-response relationship [1]{.tag}]{.hl .c1} [between habitual alcohol intake, in grams of ethanol per day, [2]{.tag}]{.hl .c2} [and the risk of cardiovascular disease [3]{.tag}]{.hl .c3} [in general adult populations. [4]{.tag}]{.hl .c4}
+:::
+
+:::
+
+::: {.pkey}
+
+::: {.k-item .c1}
+[1]{.dot} **The shape of the association.** The review asks about a curve, not a yes
+or no.
+:::
+
+::: {.k-item .c2}
+[2]{.dot} **Exposure and its unit.** The dose is a quantity, and the unit is fixed
+here, once.
+:::
+
+::: {.k-item .c3}
+[3]{.dot} **One outcome.** One curve belongs to one outcome.
+:::
+
+::: {.k-item .c4}
+[4]{.dot} **Target population.** Whom the curve describes.
+:::
+
+:::
 
 ### 2.1 Population
 
@@ -208,20 +228,42 @@ adds is the **part of the intake range the population covers**, because a
 population none of whose members reach a high dose cannot inform the upper
 half of the curve, however many of them there are.
 
-> *Inclusion: Adults aged 18 or over, drawn from general populations. (1)
-> Populations limited to light drinkers will be included and flagged, since
-> they cover only the lower end of the intake range. (2)*
->
-> *Exclusion: Populations selected for an existing cardiovascular
-> diagnosis. (3)*
+::: {.pform}
+[PROSPERO · draft answer]{.pf-head}
 
-1. **Who the participants are.**
-2. **Part of the intake range.** A cohort of light drinkers is a legitimate
-   study of alcohol. It cannot tell us what happens at 60 grams a day, and
-   flagging it now means a band that opens out at the right-hand edge of the
-   figure will not surprise us later.
-3. **Outcome already present.** A population selected for the outcome cannot
-   tell us how the risk of that outcome changes with intake.
+::: {.pf-box}
+[Inclusion]{.pf-label}
+
+[Adults aged 18 or over, drawn from general populations. [1]{.tag}]{.hl .c1} [Populations limited to light drinkers will be included and flagged, since they cover only the lower end of the intake range. [2]{.tag}]{.hl .c2}
+:::
+
+::: {.pf-box}
+[Exclusion]{.pf-label}
+
+[Populations selected for an existing cardiovascular diagnosis. [3]{.tag}]{.hl .c3}
+:::
+
+:::
+
+::: {.pkey}
+
+::: {.k-item .c1}
+[1]{.dot} **Who the participants are.**
+:::
+
+::: {.k-item .c2}
+[2]{.dot} **Part of the intake range.** A cohort of light drinkers is a legitimate
+study of alcohol. It cannot tell us what happens at 60 grams a day, and
+flagging it now means a band that opens out at the right-hand edge of the
+figure will not surprise us later.
+:::
+
+::: {.k-item .c3}
+[3]{.dot} **Outcome already present.** A population selected for the outcome cannot
+tell us how the risk of that outcome changes with intake.
+:::
+
+:::
 
 ### 2.2 Intervention(s) or exposure(s)
 
@@ -230,29 +272,49 @@ half of the curve, however many of them there are.
 This is the question with no counterpart in a standard review, and it is where
 most of the later pain is prevented.
 
-> *Inclusion: Habitual alcohol intake recorded as a quantity and expressed as
-> grams of ethanol per day. (1) Where a study reports intake in drinks or in
-> another unit, we will convert using the ethanol content stated by that study,
-> or 12 grams per standard drink where none is stated. (2) Each exposure
-> category will be assigned the median or mean intake reported by the authors;
-> where only the range is reported, its midpoint. An open-ended lowest category
-> will start at zero, and an open-ended highest category will be given the same
-> width as the category below it before its midpoint is taken. (3)*
->
-> *Exclusion: Intake recorded only as ever or never drinking, or as a drinking
-> pattern with no quantity attached. (4)*
+::: {.pform}
+[PROSPERO · draft answer]{.pf-head}
 
-1. **One unit for every study.** The curve has one horizontal axis, so every
-   study has to land on it.
-2. **Converted at extraction.** The conversion rule is written before we see
-   which rule makes the curve look better.
-3. **One dose per category.** Published papers report bands rather than doses,
-   and the model needs one number per band. A cohort reporting "1 to 14
-   grams", "15 to 29" and "30 or more" has an open highest category; with this
-   rule it becomes 30 to 45, and its dose is 37.5. Any rule will do, as long
-   as it is written down first.
-4. **Intake without a quantity.** "Ever drinker" has no position on the dose
-   axis.
+::: {.pf-box}
+[Inclusion]{.pf-label}
+
+[Habitual alcohol intake recorded as a quantity and expressed as grams of ethanol per day. [1]{.tag}]{.hl .c1} [Where a study reports intake in drinks or in another unit, we will convert using the ethanol content stated by that study, or 12 grams per standard drink where none is stated. [2]{.tag}]{.hl .c2} [Each exposure category will be assigned the median or mean intake reported by the authors; where only the range is reported, its midpoint. An open-ended lowest category will start at zero, and an open-ended highest category will be given the same width as the category below it before its midpoint is taken. [3]{.tag}]{.hl .c3}
+:::
+
+::: {.pf-box}
+[Exclusion]{.pf-label}
+
+[Intake recorded only as ever or never drinking, or as a drinking pattern with no quantity attached. [4]{.tag}]{.hl .c4}
+:::
+
+:::
+
+::: {.pkey}
+
+::: {.k-item .c1}
+[1]{.dot} **One unit for every study.** The curve has one horizontal axis, so every
+study has to land on it.
+:::
+
+::: {.k-item .c2}
+[2]{.dot} **Converted at extraction.** The conversion rule is written before we see
+which rule makes the curve look better.
+:::
+
+::: {.k-item .c3}
+[3]{.dot} **One dose per category.** Published papers report bands rather than doses,
+and the model needs one number per band. A cohort reporting "1 to 14
+grams", "15 to 29" and "30 or more" has an open highest category; with this
+rule it becomes 30 to 45, and its dose is 37.5. Any rule will do, as long
+as it is written down first.
+:::
+
+::: {.k-item .c4}
+[4]{.dot} **Intake without a quantity.** "Ever drinker" has no position on the dose
+axis.
+:::
+
+:::
 
 ### 2.3 Comparator(s) or control(s)
 
@@ -261,23 +323,36 @@ most of the later pain is prevented.
 In an ordinary review the comparator is a **group**. In ours it is a **level**,
 and each study supplies its own.
 
-> *The comparator is a level of intake rather than a separate group. (1) Each
-> study contributes its own reference category, usually its lowest intake,
-> whose dose is assigned like any other category: the reported median or mean,
-> otherwise the midpoint, starting at zero when the range is open. Estimates
-> are kept against it in the primary analysis. (2) Where the references differ
-> widely, estimates will also be re-expressed against a common reference by the
-> method of Hamling and colleagues, as a sensitivity analysis. (3)*
+::: {.pform}
+[PROSPERO · draft answer]{.pf-head}
 
-1. **The comparator is a level.** The reference is a point on the same dose
-   axis, not a different treatment.
-2. **Each study's own reference.** The primary analysis keeps every estimate
-   against the category the study itself compared with.
-3. **Common reference as sensitivity analysis.** Studies disagree about what
-   the reference should be, and the estimates can be re-expressed against a
-   common one [@hamling2008]. Saying so here protects us: a reader who sees
-   "each study's own reference" and then meets a common reference in the
-   results has caught us changing the comparator after the fact.
+::: {.pf-box}
+[The comparator is a level of intake rather than a separate group. [1]{.tag}]{.hl .c1} [Each study contributes its own reference category, usually its lowest intake, whose dose is assigned like any other category: the reported median or mean, otherwise the midpoint, starting at zero when the range is open. Estimates are kept against it in the primary analysis. [2]{.tag}]{.hl .c2} [Where the references differ widely, estimates will also be re-expressed against a common reference by the method of Hamling and colleagues, as a sensitivity analysis. [3]{.tag}]{.hl .c3}
+:::
+
+:::
+
+::: {.pkey}
+
+::: {.k-item .c1}
+[1]{.dot} **The comparator is a level.** The reference is a point on the same dose
+axis, not a different treatment.
+:::
+
+::: {.k-item .c2}
+[2]{.dot} **Each study's own reference.** The primary analysis keeps every estimate
+against the category the study itself compared with.
+:::
+
+::: {.k-item .c3}
+[3]{.dot} **Common reference as sensitivity analysis.** Studies disagree about what
+the reference should be, and the estimates can be re-expressed against a
+common one [@hamling2008]. Saying so here protects us: a reader who sees
+"each study's own reference" and then meets a common reference in the
+results has caught us changing the comparator after the fact.
+:::
+
+:::
 
 ### 2.4 Study design
 
@@ -289,15 +364,35 @@ The field guide gives one instruction that saves trouble later: never write
 decide which risk of bias tools the review needs, as we will see in the last
 block.
 
-> *Inclusion: Prospective cohort, retrospective cohort, nested case-control and
-> case-control studies. (1)*
->
-> *Exclusion: Cross-sectional studies, case reports, case series, narrative
-> reviews, and conference abstracts without a full report. (2)*
+::: {.pform}
+[PROSPERO · draft answer]{.pf-head}
 
-1. **Designs named one by one.**
-2. **Designs excluded.** Each one named, so nobody has to guess what
-   "observational" meant.
+::: {.pf-box}
+[Inclusion]{.pf-label}
+
+[Prospective cohort, retrospective cohort, nested case-control and case-control studies. [1]{.tag}]{.hl .c1}
+:::
+
+::: {.pf-box}
+[Exclusion]{.pf-label}
+
+[Cross-sectional studies, case reports, case series, narrative reviews, and conference abstracts without a full report. [2]{.tag}]{.hl .c2}
+:::
+
+:::
+
+::: {.pkey}
+
+::: {.k-item .c1}
+[1]{.dot} **Designs named one by one.**
+:::
+
+::: {.k-item .c2}
+[2]{.dot} **Designs excluded.** Each one named, so nobody has to guess what
+"observational" meant.
+:::
+
+:::
 
 ::: {.callout-important}
 **The three-level rule is a pooling rule, not an eligibility criterion**
@@ -319,18 +414,36 @@ instruments, the timepoints, and **the effect measure to be used in
 synthesis**. That last item is easy to skip, and it is the one that has to
 agree with 9.1.
 
-> *Incident cardiovascular disease, fatal or non-fatal, (1) as defined by each
-> study against ICD codes or an adjudicated endpoint, (2) at the longest
-> follow-up reported. (3) The effect measure is the relative risk at each level
-> of intake against the reference, taking risk ratios, hazard ratios and odds
-> ratios as reported. (4)*
+::: {.pform}
+[PROSPERO · draft answer]{.pf-head}
 
-1. **Primary outcome.** Named now, before we discover which outcome has the
-   most interesting shape.
-2. **How it is measured.**
-3. **Timepoint.** One per study, chosen by a rule rather than by the result.
-4. **Effect measure.** Each level of intake against the study's reference,
-   which is what the model pools.
+::: {.pf-box}
+[Incident cardiovascular disease, fatal or non-fatal, [1]{.tag}]{.hl .c1} [as defined by each study against ICD codes or an adjudicated endpoint, [2]{.tag}]{.hl .c2} [at the longest follow-up reported. [3]{.tag}]{.hl .c3} [The effect measure is the relative risk at each level of intake against the reference, taking risk ratios, hazard ratios and odds ratios as reported. [4]{.tag}]{.hl .c4}
+:::
+
+:::
+
+::: {.pkey}
+
+::: {.k-item .c1}
+[1]{.dot} **Primary outcome.** Named now, before we discover which outcome has the
+most interesting shape.
+:::
+
+::: {.k-item .c2}
+[2]{.dot} **How it is measured.**
+:::
+
+::: {.k-item .c3}
+[3]{.dot} **Timepoint.** One per study, chosen by a rule rather than by the result.
+:::
+
+::: {.k-item .c4}
+[4]{.dot} **Effect measure.** Each level of intake against the study's reference,
+which is what the model pools.
+:::
+
+:::
 
 ### 9.1 Strategy for data synthesis
 
@@ -344,86 +457,118 @@ reading "a random effects meta-analysis will be performed and heterogeneity
 assessed with $I^2$" describes no review in particular, and a record carrying it
 gets flagged as a template.
 
-> *Within-study covariances will be reconstructed by the method of Greenland and
-> Longnecker, using the approximation appropriate to each study's design. (1)
-> Studies will be pooled by two-stage random-effects meta-analysis with
-> restricted maximum likelihood. Studies reporting fewer than three exposure
-> levels cannot enter the two-stage spline; they will be named, and a one-stage
-> model including every study will be run as a sensitivity analysis. (2) A
-> restricted cubic spline model with three knots at the 10th, 50th and 90th
-> percentiles of the pooled intake distribution is planned. It will be compared
-> with the linear model by the Wald test for non-linearity, and with Emax and
-> fractional polynomial models by AIC and BIC; its fit will be checked with the
-> deviance test, R-squared and adjusted R-squared. If other knot placements
-> change the shape, this will be reported as a knot sensitivity. (3) The pooled
-> curve will be shown with its 95% confidence band and read only within the
-> range of intake observed in the included studies. (4)*
+::: {.pform}
+[PROSPERO · draft answer]{.pf-head}
 
-1. **Within-study covariance.** Estimates within a study share a reference
-   group, so they are correlated, and the correlation is reconstructed by the
-   method of Greenland and Longnecker [-@greenland1992], with the approximation
-   chosen by each study's design [@orsini2006]. easyDR calls dosresmeta, which
-   does this reconstruction.
-2. **Pooling stage and fallback.** Two-stage estimation fits a trend inside
-   each study and then pools the trends [@orsini2012]. One-stage estimation
-   fits every study inside a single mixed model [@crippa2019]. The choice reads
-   as a default and its fallback:
-   - **Default.** Pool by two stages. Every study with three or more exposure
-     levels (the reference and two doses) fits its own curve.
-   - **When the default fails.** If a study reports only two levels, it cannot
-     fit a spline of its own, so it is named and kept for a one-stage
-     sensitivity analysis that includes every study. If the review is viable
-     only through the one-stage model, it is not viable.
-3. **Spline and model comparison.** The reason for the primary shape comes from
-   the exposure rather than from the data: whether a plateau or a threshold is
-   plausible, and what comparable reviews fitted. For alcohol and
-   cardiovascular disease the literature is split between a steady rise and a
-   J shape, so a spline is primary and the linear model sits beside it. The
-   knots are named in advance. If the shape we report depends on which
-   placement we chose, the conclusion is that the shape is not established,
-   and the protocol commits us to saying so.
-4. **Curve read within the observed range.** The most common over-reach in this
-   literature is reading a curve beyond the doses the studies observed. It
-   belongs in the analysis plan, not in a tactful discussion paragraph later.
+::: {.pf-box}
+[Within-study covariances will be reconstructed by the method of Greenland and Longnecker, using the approximation appropriate to each study's design. [1]{.tag}]{.hl .c1} [Studies will be pooled by two-stage random-effects meta-analysis with restricted maximum likelihood. Studies reporting fewer than three exposure levels cannot enter the two-stage spline; they will be named, and if many studies report fewer than three doses, the models will be refitted with a one-stage model that includes every study, as a sensitivity analysis. [2]{.tag}]{.hl .c2} [A model comparison is planned. The restricted cubic spline with three knots at the 10th, 50th and 90th percentiles of the pooled intake distribution will be the main analysis, and the comparison will include at least the spline and the linear model. Departure from linearity will be tested with the Wald test on the non-linear coefficients, the models will be compared by AIC, and their fit will be checked with the deviance test and adjusted R-squared. If other knot placements change the shape, this will be reported as a knot sensitivity. Residual plots will show the fit of each model across the range of doses. [3]{.tag}]{.hl .c3} [The pooled curve will be shown with its 95% confidence band and read only within the range of intake observed in the included studies. [4]{.tag}]{.hl .c4}
+:::
+
+:::
+
+::: {.pkey}
+
+::: {.k-item .c1}
+[1]{.dot} **Within-study covariance.** Estimates within a study share a reference
+group, so they are correlated, and the correlation is reconstructed by the
+method of Greenland and Longnecker [-@greenland1992], with the approximation
+chosen by each study's design [@orsini2006]. easyDR calls dosresmeta, which
+does this reconstruction.
+:::
+
+::: {.k-item .c2}
+[2]{.dot} **Pooling stage and fallback.** Two-stage estimation fits a trend inside
+each study and then pools the trends [@orsini2012]. One-stage estimation
+fits every study inside a single mixed model [@crippa2019]. The choice reads
+as a default and its fallback:
+
+- **Default.** Pool by two stages. Every study with three or more exposure
+  levels (the reference and two doses) fits its own curve.
+- **When the default fails.** If a study reports only two levels, it cannot
+  fit a spline of its own, so it is named and kept for a one-stage
+  sensitivity analysis that includes every study. If the review is viable
+  only through the one-stage model, it is not viable.
+:::
+
+::: {.k-item .c3}
+[3]{.dot} **Spline and model comparison.** The reason for the primary shape comes from
+the exposure rather than from the data: whether a plateau or a threshold is
+plausible, and what comparable reviews fitted. For alcohol and
+cardiovascular disease the literature is split between a steady rise and a
+J shape, so a spline is primary and the linear model sits beside it. The
+knots are named in advance, and so are the tests that compare the shapes:
+the Wald test for departure from linearity, AIC between shapes, and the
+deviance test with the adjusted $R^2$ for fit [@discacciati2017]. If the shape we report depends on which
+placement we chose, the conclusion is that the shape is not established,
+and the protocol commits us to saying so.
+
+::: {.callout-note}
+A saturating model (Emax) or a log-linear model can join the comparison
+when the PICO expects a ceiling effect or an exponential relation.
+:::
+:::
+
+::: {.k-item .c4}
+[4]{.dot} **Curve read within the observed range.** The most common over-reach in this
+literature is reading a curve beyond the doses the studies observed. It
+belongs in the analysis plan, not in a tactful discussion paragraph later.
+:::
+
+:::
 
 ### 9.1 Strategy for data synthesis (continued)
 
 The second half of the box covers what happens to the studies the model cannot
 take, and how far we trust the curve.
 
-> *Studies with two exposure levels will enter the one-stage sensitivity
-> analysis; effects without counts will enter with their confidence
-> intervals. (1) Heterogeneity will be reported with the Q test and the I²
-> statistic, and shown by plotting the study-specific curves of the two-stage
-> analysis. (2) Egger's regression will be used if at least ten studies enter
-> the model; with fewer, the funnel plot will be inspected and no test
-> claimed. (3) Each study will be omitted in turn, and any study whose omission
-> moves the pooled curve will be named. (4) Subgroup analyses by study design
-> are planned, with a test for subgroup interaction from a meta-regression;
-> with fewer than ten studies per characteristic, a non-significant test will
-> not be read as agreement. Analyses will be run in R with easyDR and
-> dosresmeta. (5)*
+::: {.pform}
+[PROSPERO · draft answer]{.pf-head}
 
-1. **Studies with two levels.** They are not dropped from the review. They
-   enter the one-stage model, and the protocol says so here, where we promised
-   in 2.4 to put the rule.
-2. **Heterogeneity.** Here it lives in the coefficients of a curve rather than
-   in one effect, so a lone $I^2$ describes the pooled trend and not the
-   agreement between shapes. The study-specific curves let the reader see the
-   disagreement directly.
-3. **Small-study effects.**
-   - **Default.** Inspect the funnel plot.
-   - **When the default fails.** If ten or more studies enter the model, add
-     Egger's regression test [@egger1997]. Below ten, the test has very little
-     power [@sterne2011], and a null result from eight studies means almost
-     nothing, so no test is claimed.
-4. **Leave-one-out.** A pooled curve that rests on one cohort is a finding,
-   not an inconvenience, so the study is named.
-5. **Subgroups and software.** By study design, because design decides how
-   each study's covariance is approximated. The software is named, because a
-   spline basis and a knot placement are implementation details as much as
-   statistical ones: _R_, with **{easyDR}** calling **{dosresmeta}**
-   [@dosresmeta].
+::: {.pf-box}
+[Studies with two exposure levels will enter the one-stage sensitivity analysis; effects without counts will enter with their confidence intervals. [1]{.tag}]{.hl .c1} [Heterogeneity will be reported with the Q test and the I² statistic, and shown by plotting the study-specific curves of the two-stage analysis. [2]{.tag}]{.hl .c2} [Egger's regression will be used if at least ten studies enter the model; with fewer, the funnel plot will be inspected and no test claimed. [3]{.tag}]{.hl .c3} [Each study will be omitted in turn, and any study whose omission moves the pooled curve will be named. [4]{.tag}]{.hl .c4} [Subgroup analyses by study design are planned, with a test for subgroup interaction from a meta-regression; with fewer than ten studies per characteristic, a non-significant test will not be read as agreement. Analyses will be run in R with easyDR and dosresmeta. [5]{.tag}]{.hl .c5}
+:::
+
+:::
+
+::: {.pkey}
+
+::: {.k-item .c1}
+[1]{.dot} **Studies with two levels.** They are not dropped from the review. They
+enter the one-stage model, and the protocol says so here, where we promised
+in 2.4 to put the rule.
+:::
+
+::: {.k-item .c2}
+[2]{.dot} **Heterogeneity.** Here it lives in the coefficients of a curve rather than
+in one effect, so a lone $I^2$ describes the pooled trend and not the
+agreement between shapes. The study-specific curves let the reader see the
+disagreement directly.
+:::
+
+::: {.k-item .c3}
+[3]{.dot} **Small-study effects.**
+
+- **Default.** Inspect the funnel plot.
+- **When the default fails.** If ten or more studies enter the model, add
+  Egger's regression test [@egger1997]. Below ten, the test has very little
+  power [@sterne2011], and a null result from eight studies means almost
+  nothing, so no test is claimed.
+:::
+
+::: {.k-item .c4}
+[4]{.dot} **Leave-one-out.** A pooled curve that rests on one cohort is a finding,
+not an inconvenience, so the study is named.
+:::
+
+::: {.k-item .c5}
+[5]{.dot} **Subgroups and software.** By study design, because design decides how
+each study's covariance is approximated. The software is named, because a
+spline basis and a knot placement are implementation details as much as
+statistical ones: _R_, with **{easyDR}** calling **{dosresmeta}**
+[@dosresmeta].
+:::
+
+:::
 
 ## Risk of bias
 

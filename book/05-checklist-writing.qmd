@@ -35,6 +35,13 @@ dose levels, reference categories or spline knots. The three lists below are
 the short supplement to it: what a dose-response manuscript carries that a
 conventional one does not.
 
+The class splits them into three blocks, and so does this chapter.
+
+::: {.checklist-blocks}
+
+::: {.cl-block}
+[Block 1 · Abstract and methods]{.cl-blk}
+
 **Abstract**
 
 1. Background
@@ -52,26 +59,43 @@ conventional one does not.
 5. Greenland and Longnecker covariance (statistical analysis, part 1)
 6. The shape, and the splines (part 1)
 7. Where the knots sit (part 1)
-8. Bounded scales, rescaled (part 1)
+8. Bounded scales, rescaled (part 1, optional)
 9. Heterogeneity (statistical analysis, part 2)
 10. Software and repository (part 2)
 11. Risk of bias (quality assessment)
 12. Publication bias (quality assessment)
+:::
 
-**Results**
+::: {.cl-block}
+[Block 2 · Results]{.cl-blk}
 
 1. The characteristics paragraph
 2. The flow diagram
 3. The model comparison plot
-4. The pooled effect
+4. The residual plot
 5. The dose-response curve
-6. Subgroups
-7. Sensitivity
-8. Target doses
+6. The pooled effect (forest plot)
+7. Saturating model (optional)
+8. Subgroups (optional)
+9. Knot sensitivity
+10. One-stage sensitivity (optional)
+:::
 
-Methods 1 to 4 and every results line get a section of their own. Methods 5 to
-12 are read as three paragraphs, because in a paper they run together. Let us
-take the lists in order.
+::: {.cl-block}
+[Block 3 · Discussion and supplement]{.cl-blk}
+
+1. Writing the discussion
+2. Writing the conclusion
+3. Standard manuscript elements
+4. Supplementary figures
+5. Supplementary tables
+:::
+
+:::
+
+Methods 5 to 12 are read as three paragraphs, because in a paper they run
+together; every other line gets a section of its own. Let us take the lists
+in order.
 
 ## Abstract
 
@@ -240,7 +264,7 @@ which is the point of writing it out.
    dosresmeta, which uses this method (Chapter 4).
 2. Methods 6, the shape, and why a spline: it lets the data bend.
 3. Methods 7, where the knots sit, and the supplement figure that shows what
-   the choice was worth (Figure S2).
+   the choice was worth (Figure S1).
 4. Methods 6 again, how the shape was chosen: tests, plot and clinical sense.
 5. Methods 8, bounded scales, rescaled.
 
@@ -362,8 +386,9 @@ simple, graphical test; 10.1136/bmj.315.7109.629.
 ## Results
 
 The results section has a fixed running order, and it is the order of the
-figures: who was included, which shape was chosen, the forest, the curve, the
-subgroups, the sensitivity analyses and the target doses. Each section below
+figures: who was included, which shape was chosen and how well it fits, the
+curve, the forest, the saturating model, the subgroups and the sensitivity
+analyses. Each section below
 reads a published results paragraph, and where the paper is open we refit its
 figure with easyDR from the data the authors published, which dosresmeta
 ships.
@@ -529,6 +554,106 @@ write around it, in the style of Discacciati, Crippa and Orsini (2017):
 3. ΔAIC, which ranks the shapes.
 4. The decision, which follows the default of the box in the methods.
 
+### Residual plot
+
+The model comparison plot gives one number per shape. The **residual plot**
+shows where along the doses each shape misses the data, which is the check
+Discacciati and colleagues proposed for exactly this purpose
+[@discacciati2017]. Let us draw it for three of the shapes we just compared.
+
+```{r}
+#| label: fig-residual-coffee
+#| fig-cap: "Decorrelated residuals of the spline, the quadratic and the straight line on the 16 coffee and stroke cohorts."
+#| fig-width: 11
+#| fig-height: 4.6
+#| out-width: 100%
+easydr_residual(easydr.object, shapes = c("rcs", "quadratic", "linear"))
+```
+
+The results paragraph reads the three panels in turn:
+
+> _The restricted cubic spline (RCS) model visually exhibited the lowest
+> residuals overall, although a pronounced increase was observed beyond 5
+> cups/day._ **(1)** _The quadratic model appeared to provide a better fit up to
+> 2.5 cups/day, after which residuals progressively increased, reached a peak,
+> and then decreased slightly toward the upper end of the dose range._ **(2)**
+> _In contrast, the linear model exhibited a steady increase in residuals from
+> 2.5 cups/day onward, suggesting a progressively poorer fit at higher
+> doses._ **(3)**
+
+1. The restricted cubic spline.
+2. The quadratic.
+3. The straight line.
+
+An example paragraph written for this class, in the style of Discacciati,
+Crippa and Orsini. We see that a residual plot is read by dose, never as one
+verdict: a shape can fit the low doses well and fail at the top.
+
+### Dose-response curve
+
+The fourth figure is the one the paper exists for. Crippa and Orsini reported
+the aripiprazole curve like this:
+
+> _The results indicated a statistically significant positive association
+> between increasing doses of aripiprazole and the mean change in PANSS score
+> with the maximum value of 10.39 (95 % CI: 7.48, 13.30) observed at x~max~ =
+> 19.32 mg/day._ **(1)** _The model suggested a slight decrease in the
+> predicted mean PANSS score for dosages greater than 20 mg/day._ **(2)** _The
+> estimated dose to produce 50 % and 80 % of the predicted maximum effect were
+> ED~50~ = 5.82 mg/day (95 % CI: 5.10, 8.58) and ED~80~ = 10.43 mg/day (95 %
+> CI: 9.02, 16.73)._ **(3)**
+
+1. The maximum effect, and the dose where it is reached.
+2. The shape above 20 mg/day.
+3. The target doses.
+
+Crippa, 2016; Dose-response meta-analysis of differences in means;
+10.1186/s12874-016-0189-0. Results text, verbatim; their Figure 2 is the
+published curve. Let us refit it from `ari`, the same five trials, with the
+knots the paper used: 0, 10 and 30 mg/day, the 10th, 50th and 90th percentiles
+of the doses.
+
+```{r}
+#| label: fig-curve
+#| fig-cap: "Figure 3: the aripiprazole curve of Crippa and Orsini (2016) refitted with easyDR, mean difference in PANSS change, restricted cubic spline."
+#| fig-width: 7
+#| fig-height: 4.6
+data(ari)
+aripip <- data.frame(studlab = ari$author, dose = ari$dose, mean = ari$y,
+                     sd = ari$sd, n = ari$n)
+
+ari_fit <- easydr(aripip, sm = "MD", shape = "rcs", knots = c(0, 10, 30),
+                  dose.unit = "mg/day")
+
+easydr_curve(ari_fit, main = FALSE, result = FALSE, studies = TRUE)
+```
+
+Their paragraph reads the maximum and the target doses. We recommend adding
+the curve at the doses of the table under the figure, the 25th, 50th and 75th
+percentiles of the doses in the trials, opening with the test for the overall
+association:
+
+```{r}
+easydr_table(ari_fit)
+```
+
+> _Aripiprazole dose was associated with the mean change in PANSS score (Wald
+> test for overall association, χ² = 49.8, df = 2, p < 0.001)._ **(1)**
+> _Against 0 mg/day, at the 25th, 50th and 75th percentiles of the doses in
+> the trials, the mean change was 8.08 (95% CI 5.43 to 10.73) at 10 mg/day,
+> 9.95 (6.97 to 12.94) at 15 mg/day and 10.38 (7.49 to 13.27) at 20 mg/day._
+> **(2)** _The 95% prediction intervals stayed above zero at all three doses,
+> from 3.78 to 12.38 at 10 mg/day, so a new trial at any of these doses would
+> also be expected to show a benefit._ **(3)**
+
+1. The overall association.
+2. The table doses.
+3. The prediction intervals.
+
+The target doses no longer need a section of their own. Once the curve has a
+maximum, easyDR prints ED50, ED80 and ED max on the plot, and the paragraph
+reports them beside the maximum, as Crippa and Orsini did.
+
 ### Forest plot
 
 The third figure is a forest of study trends, not of contrasts: one row per
@@ -578,7 +703,7 @@ red <- red[order(match(red$id, paper_order)), ]
 
 ```{r}
 #| label: fig-forest
-#| fig-cap: "Figure 3: the forest of Crippa and colleagues (2018) refitted with easyDR, 13 studies, per 100 g/day of red meat, by design."
+#| fig-cap: "Figure 4: the forest of Crippa and colleagues (2018) refitted with easyDR, 13 studies, per 100 g/day of red meat, by design."
 #| fig-width: 10
 #| fig-height: 7
 red_fit <- easydr(red, sm = "RR", shape = "linear", dose.unit = "g/day",
@@ -591,44 +716,37 @@ easydr_forest(red_fit, increment = 100, subgroup = TRUE,
 We see every study, both subtotals and the overall estimate of the published
 figure, 1.22 (1.05, 1.41).
 
-### Dose-response curve
+### Saturating model
 
-The fourth figure is the one the paper exists for. Crippa and Orsini reported
-the aripiprazole curve like this:
-
-> _The results indicated a statistically significant positive association
-> between increasing doses of aripiprazole and the mean change in PANSS score
-> with the maximum value of 10.39 (95 % CI: 7.48, 13.30) observed at x~max~ =
-> 19.32 mg/day._ **(1)** _The model suggested a slight decrease in the
-> predicted mean PANSS score for dosages greater than 20 mg/day._ **(2)** _The
-> estimated dose to produce 50 % and 80 % of the predicted maximum effect were
-> ED~50~ = 5.82 mg/day (95 % CI: 5.10, 8.58) and ED~80~ = 10.43 mg/day (95 %
-> CI: 9.02, 16.73)._ **(3)**
-
-1. The maximum effect, and the dose where it is reached.
-2. The shape above 20 mg/day.
-3. The target doses.
-
-Crippa, 2016; Dose-response meta-analysis of differences in means;
-10.1186/s12874-016-0189-0. Results text, verbatim; their Figure 2 is the
-published curve. Let us refit it from `ari`, the same five trials, with the
-knots the paper used: 0, 10 and 30 mg/day, the 10th, 50th and 90th percentiles
-of the doses.
+An **Emax** model lets the effect rise and then level off at a ceiling, so it
+asks a different question of the same data: does the benefit stop growing,
+rather than turn? When the PICO expects a ceiling, it belongs in the results
+as an optional figure. Let us fit it to the same five aripiprazole trials.
 
 ```{r}
-#| label: fig-curve
-#| fig-cap: "Figure 4: the aripiprazole curve of Crippa and Orsini (2016) refitted with easyDR, mean difference in PANSS change, restricted cubic spline."
+#| label: fig-emax-ari
+#| fig-cap: "Figure 6 (optional): the five aripiprazole trials fitted with an Emax model, with ED50, ED80 and ED max printed in the panel."
 #| fig-width: 7
-#| fig-height: 4.6
-data(ari)
-aripip <- data.frame(studlab = ari$author, dose = ari$dose, mean = ari$y,
-                     sd = ari$sd, n = ari$n)
-
-ari_fit <- easydr(aripip, sm = "MD", shape = "rcs", knots = c(0, 10, 30),
-                  dose.unit = "mg/day")
-
-easydr_curve(ari_fit, main = FALSE, result = FALSE, studies = TRUE)
+#| fig-height: 5
+ari_emax <- easydr(aripip, sm = "MD", shape = "emax", dose.unit = "mg/day")
+easydr_curve(ari_emax, main = FALSE)
 ```
+
+> _An Emax model, which lets the effect rise to a ceiling, was fitted to the
+> same five trials as a sensitivity analysis of the shape._ **(1)** _The mean
+> change in PANSS score rose steeply at low doses and then levelled off: 7.45
+> (95% CI 5.41 to 9.48) at 5 mg/day, 8.77 (6.37 to 11.16) at 10 mg/day and
+> 9.94 (7.23 to 12.65) at 30 mg/day._ **(2)** _Half and 80% of the largest
+> effect were reached at 1.88 and 6.34 mg/day, lower than the 5.82 and 10.43
+> mg/day of the spline._ **(3)**
+
+1. Why a saturating model.
+2. The plateau.
+3. ED50 and ED80 against the spline.
+
+An example paragraph written for this class from the easyDR fit. We see that
+the two shapes agree on the size of the benefit and disagree on where it is
+reached, which is the reason to report both.
 
 ### Subgroup analysis
 
@@ -691,7 +809,7 @@ the 16% (13, 18) of the abstract, and one curve per sex under it. A difference
 between subgroups is tested with the test for subgroup interaction, never read
 off two overlapping bands.
 
-### Sensitivity analysis
+### Knot sensitivity analysis
 
 Sensitivity analyses go to the supplement, and the results paragraph points
 to them. Crippa and Orsini checked two things: where the knots sit, and which
@@ -719,7 +837,7 @@ knot sets of the paper.
 
 ```{r}
 #| label: fig-knots
-#| fig-cap: "Supplementary Figure S2: the aripiprazole spline refitted with the eight knot sets of Crippa and Orsini (2016), Figure 3, left panel."
+#| fig-cap: "Supplementary Figure S1: the aripiprazole spline refitted with the eight knot sets of Crippa and Orsini (2016), Figure 3, left panel."
 #| fig-width: 7
 #| fig-height: 5
 easydr_knot_sensitivity(ari_fit,
@@ -746,71 +864,138 @@ We see the knot sets lying together up to 20 mg/day, which says the curve is
 the data and not the knots. Ten curves that fan apart would say the opposite,
 and the range over which they fan would go into the limitations.
 
-### Target doses
+### One-stage sensitivity analysis
 
-The last results line, when the curve has a maximum, gives the doses that
-reach a share of it: **ED50**, **ED80** and **ED max**, each with a bootstrap
-interval. They are what a guideline can use. Let us compute them on the same
-aripiprazole fit.
+The last sensitivity analysis answers the studies the two-stage model had to
+leave out. To show it, the class workbook carries a copy of the coffee data,
+`Larsson_2011_2levels`, in which three cohorts were cut to two exposure levels.
+Let us fit the spline both ways.
 
 ```{r}
-easydr_target_dose(ari_fit, B = 1000, seed = 1)
+#| label: fig-onestage-coffee
+#| fig-cap: "The coffee and stroke spline with three cohorts cut to two levels."
+#| fig-subcap:
+#|   - "Two-stage, 13 cohorts."
+#|   - "One-stage, all 16 cohorts."
+#| layout-ncol: 2
+#| fig-width: 7.2
+#| fig-height: 7
+larsson2 <- as.data.frame(readxl::read_excel("data/easydr-data.xlsx",
+                                             sheet = "Larsson_2011_2levels"))
+fit2 <- easydr(larsson2, sm = "RR", shape = "rcs", knots = c(0.25, 0.50, 0.75),
+               dose.unit = "cups/day", proc = "2stage")
+fit1 <- easydr(larsson2, sm = "RR", shape = "rcs", knots = c(0.25, 0.50, 0.75),
+               dose.unit = "cups/day", proc = "1stage")
+easydr_curve(fit2, main = "Two-stage", xmax = TRUE)
+easydr_curve(fit1, main = "One-stage", xmax = TRUE)
 ```
 
-We see the published doses reproduced: the maximum of 10.39 at 19.32 mg/day,
-ED50 at 5.82 mg/day and ED80 at 10.43 mg/day. The doses match the paper
-exactly. The intervals come from bootstrap draws, so their upper limits move
-with the draws, and ours differ slightly from the published 8.58 and 16.73.
+> _Three cohorts reported only two categories of coffee consumption, so the
+> two-stage spline kept 13 of the 16 cohorts._ **(1)** _A one-stage model,
+> which keeps studies with fewer than three exposure levels, was fitted to all
+> 16 cohorts as a sensitivity analysis._ **(2)** _Both models placed the lowest
+> risk at 3.56 cups/day, with a relative risk of 0.80 (95% CI 0.76 to 0.85) in
+> the two-stage model and 0.81 (0.77 to 0.85) in the one-stage model, so the
+> curve did not depend on the pooling approach._ **(3)**
 
-> _The results indicated a statistically significant positive association
-> between increasing doses of aripiprazole and the mean change in PANSS score
-> with the maximum value of 10.39 (95 % CI: 7.48, 13.30) observed at x~max~ =
-> 19.32 mg/day._ **(1)** _The estimated dose to produce 50 % and 80 % of the
-> predicted maximum effect were ED~50~ = 5.82 mg/day (95 % CI: 5.10, 8.58) and
-> ED~80~ = 10.43 mg/day (95 % CI: 9.02, 16.73)._ **(2)**
+1. The studies the two-stage model lost.
+2. The one-stage refit.
+3. The same curve, the same turning point.
 
-1. The maximum effect.
-2. ED50 and ED80.
-
-Where the maximum sits at the end of the observed range, say so. That is a
-limit of the evidence, not a plateau.
+An example paragraph written for this class. We see that the one-stage model
+earns its place in the supplement only when it is needed: when many studies
+report two levels, the agreement between the two curves is what lets the
+primary analysis stand.
 
 ## Discussion
 
-### Writing the discussion
+### Discussion: the introduction paragraph
 
 The discussion is where a dose-response paper most often goes wrong, because
-a curve invites claims that a curve cannot support. It has three parts.
+a curve invites claims that a curve cannot support. It has three parts, and
+the first is one paragraph: what is new, the main finding, and the shape with
+the doses where it changes. Di Giuseppe and colleagues opened theirs like
+this:
 
-**The introduction paragraph**
+> _The present study is the first dose-response meta-analysis on the
+> association between fish consumption and risk of developing RA._ **(1)**
+> _Results from this meta-analysis showed a weak inverse association between
+> total fish consumption and risk of RA._ **(2)** _The flexible non-linear
+> approach for modeling fish consumption showed a decrease in RA risk for one
+> to three servings per week of fish consumption, followed by a slight increase
+> in risk for higher consumption._ **(3)**
 
-- Open with the main finding: the shape, and the dose where the effect is
-  largest.
-- Give the effect at that dose with its 95% CI.
-- Say what is new against earlier reviews: more studies, a dose-response
-  analysis, a different shape.
-- Add no result that is not in the results.
+1. What is new against earlier reviews.
+2. The main finding first.
+3. The shape, and the doses where it changes.
 
-**The reasoning paragraphs**
+Di Giuseppe, 2014; Fish consumption and risk of rheumatoid arthritis: a
+dose-response meta-analysis; 10.1186/s13075-014-0446-8. Opening paragraph of
+the Discussion, verbatim. We see that it adds no result the results section
+did not already give.
 
-- Explain the shape with a mechanism that fits a plateau, a turn or a straight
-  line.
-- Compare with earlier meta-analyses and large studies, and say why they
-  differ: doses, designs, populations.
-- Discuss heterogeneity and the tests for subgroup interaction, not only the
-  pooled curve.
-- Keep every claim inside the observed dose range.
+### Discussion: the reasoning paragraphs
 
-**The limitations**
+The reasoning paragraphs do three jobs, usually one paragraph each.
 
-- Observational studies carry residual confounding, so a dose-response curve
-  does not prove cause.
-- Assigned doses: midpoints and open-ended categories.
-- Studies with two exposure levels were left out of the two-stage model; say
-  what the one-stage analysis showed.
-- Tests for subgroup interaction with fewer than ten studies per
-  characteristic have low power.
-- Publication bias was tested only with ten or more studies.
+::: {.callout-note appearance="simple"}
+**The shape, with a mechanism**
+
+_"The lack of a statistically significant inverse association observed in
+this meta-analysis could be explained by the balance of the protective effect
+of long-chain n-3 PUFAs with the presence of contaminants such as
+polychlorinated biphenyls (PCBs), which have been found to be positively
+associated with RA."_
+
+Di Giuseppe, 2014; Fish consumption and risk of rheumatoid arthritis: a
+dose-response meta-analysis; 10.1186/s13075-014-0446-8
+:::
+
+::: {.callout-note appearance="simple"}
+**Against earlier meta-analyses**
+
+_"One of the meta-analyses included eight prospective studies and showed a HR
+of all-cause mortality of 0.99 (95% CI 0.95–1.03) per 200-g/day increment of
+total milk consumption, but a meta-regression analytical approach to detect
+non-linear patterns in risk was not applied."_
+
+Larsson, 2015; Milk consumption and mortality from all causes, cardiovascular
+disease, and cancer: a systematic review and meta-analysis; 10.3390/nu7095363
+:::
+
+::: {.callout-note appearance="simple"}
+**Heterogeneity**
+
+_"A potential explanation for the inconsistent findings may be related to the
+different range of milk consumption in different populations. [...] In
+addition to the different range of milk consumption, the proportion of
+different types of milk [...] consumed is likely to vary and could contribute
+to the disparate findings."_
+
+Larsson, 2015; Milk consumption and mortality from all causes, cardiovascular
+disease, and cancer: a systematic review and meta-analysis; 10.3390/nu7095363
+:::
+
+::: {.callout-warning}
+Keep every claim inside the observed dose range: the curve says nothing beyond
+the highest dose the studies reported.
+:::
+
+### Discussion: the limitations
+
+A limitation is stated, then answered with what the analysis did about it.
+Each one below is a limitation followed by its "however".
+
+| Limitation | However | Source |
+|---|---|---|
+| **Observational studies.** Residual confounding: three of seven studies adjusted only for age and sex, so smoking and energy intake may bias the estimates. | The curve is reported as an association, not a cause, and the analysis was repeated in the fully adjusted studies. | Di Giuseppe, 2014; response written for this class |
+| **Exposure measured once.** A single dietary questionnaire over 10 to 25 years of follow-up misclassifies intake and attenuates the hazard ratios. | Where intake was updated during follow-up the estimates were stronger, so the pooled result is, if anything, conservative. | Larsson, 2015 |
+| **High heterogeneity.** Very different dose ranges and populations damage a single pooled inference. | The results were not forced into one pooled curve: each study's curve was plotted, and stratified analyses by sex, country and study quality explored why they differed. | Larsson, 2015 |
+| **Assigned doses.** Midpoints and open-ended categories approximate the dose each group really took. | Every assigned dose follows one stated rule, and the curve is read only inside the range the studies reported. | Written for this class |
+| **Studies with two levels.** They cannot enter a two-stage spline. | A one-stage model kept every study, and its curve is reported beside the primary one [@crippa2019]. | Crippa, 2019 |
+| **Few studies per test.** With fewer than 10 studies per characteristic, meta-regressions and publication-bias tests have little power. | These tests were run only where 10 or more studies contributed, and a non-significant test was not read as agreement. | Written for this class |
+
+: Limitations, each with the answer the analysis gives. {#tbl-limitations}
 
 ::: {.callout-important}
 **The claim a curve does not support**
@@ -868,18 +1053,18 @@ in means; 10.1186/s12874-016-0189-0.
 
 ### Standard manuscript elements
 
-Five figures and two tables cover a dose-response paper. Two of them are
+Six figures and one table cover a dose-response paper. Two of them are
 optional, and the list says when they are needed.
 
 | Element | Content | |
 |---|---|---|
 | Figure 1. PRISMA flowchart | Records found, screened, read in full and included, with the reasons for exclusion. | Expected |
 | Figure 2. Model comparison plot | Every candidate shape on one plot, with the fit statistics that chose between them. | Expected |
-| Figure 3. Forest plot | The trend of each study and the pooled trend, one row per study. | Expected |
-| Figure 4. Dose-response curve | The pooled curve with its band, read inside the observed dose range. | Expected |
+| Figure 3. Restricted cubic spline curve | The pooled curve with its band, read inside the observed dose range. | Expected |
+| Figure 4. Forest plot | The trend of each study and the pooled trend, one row per study. | Expected |
 | Figure 5. Dose-response curve by subgroup | One curve per level over the overall fit, when a subgroup was planned. | Optional |
+| Figure 6. Emax curve | The saturating fit, with ED50, ED80 and ED max printed in the panel. | Optional |
 | Table 1. Baseline characteristics | One row per study: design, size, follow-up and the dose range it contributed. | Expected |
-| Table 2. Target doses summary | ED50, ED80 and ED max with bootstrap intervals, when the curve has a maximum. | Optional |
 
 : The elements of a dose-response manuscript. {#tbl-manuscript}
 
@@ -887,8 +1072,7 @@ Each figure in the results section above is one of these. The figure
 functions of easyDR write themselves to a file when they are given one: the
 format is `filetype` (`"png"` unless a journal asks for `"tiff"` or `"pdf"`),
 the folder is `path`, and the name is `file.name`. `easydr_table()` writes
-Table 2 to a spreadsheet or a PDF the same way, and with `target = TRUE` it
-carries the target doses (Chapter 4).
+the table of the curve to a spreadsheet or a PDF the same way.
 
 ## Supplement
 
@@ -896,16 +1080,18 @@ carries the target doses (Chapter 4).
 
 | Element | Content | |
 |---|---|---|
-| Figure S1. Leave-one-out | The pooled curve refitted with each study removed in turn. | Expected |
-| Figure S2. Knot sensitivity analysis | Every three-knot combination overlaid on the chosen fit. | Optional |
+| Figure S1. Knot sensitivity analysis | Every three-knot combination overlaid on the chosen fit. | Expected |
+| Figure S2. Leave-one-out | The pooled curve refitted with each study removed in turn. | Expected |
 | Figure S3. Funnel plot | Study-level estimates against precision, with Egger's test when ten or more studies enter. | Optional |
 | Figure S4. Risk of bias | Every domain judged for every study. | Expected |
+| One-stage sensitivity analysis | Model comparison, spline curve and Emax curve refitted one-stage, when many studies report fewer than three doses. | Optional |
 
 : Supplementary figures. {#tbl-supp-figures}
 
-Chapter 4 draws each of them: `easydr_loo()` for Figure S1,
-`easydr_knot_sensitivity()` for Figure S2 (as in the sensitivity section
-above), and `easydr_funnel()` for Figure S3.
+Chapter 4 draws each of them: `easydr_knot_sensitivity()` for Figure S1 (as
+in the knot sensitivity section above), `easydr_loo()` for Figure S2 and
+`easydr_funnel()` for Figure S3. The one-stage figures come from the same
+functions with `proc = "1stage"`, as in the one-stage section above.
 
 ### Supplementary tables
 
@@ -916,9 +1102,9 @@ above), and `easydr_funnel()` for Figure S3.
 
 : Supplementary tables. {#tbl-supp-tables}
 
-The results paragraphs cite this numbering: subgroups Figure 5, sensitivity
-Supplementary Figures 1 and 2, goodness of fit Supplementary Table 2, target
-doses Table 2. The supplement is where a dose-response review becomes
+The results paragraphs cite this numbering: subgroups Figure 5, the
+saturating model Figure 6, sensitivity Supplementary Figures 1 and 2, goodness
+of fit Supplementary Table 2. The supplement is where a dose-response review becomes
 checkable, so the analysis code belongs there too, so that the curve can be
 re-run rather than re-read.
 

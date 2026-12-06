@@ -380,3 +380,144 @@ figcaption, .figure-caption {
   font-weight: 400;
   color: #5f6b72;
 }
+
+// ---- timeline ------------------------------------------------------------
+// The evolution of the method, one step per year on a vertical rail. The year
+// sits in a dot on the rail, the step reads as a sentence, and the source keeps
+// its full citation with the DOI as a link.
+
+.timeline {
+  position: relative;
+  margin: 1.5rem 0 2rem;
+  padding-left: 0;
+}
+.timeline::before {
+  content: "";
+  position: absolute;
+  left: 39px; top: 8px; bottom: 8px;
+  width: 2px;
+  background: #d5e3ec;
+}
+.timeline .tl-item {
+  position: relative;
+  padding: 0 0 1.4rem 96px;
+}
+.timeline .tl-item:last-child { padding-bottom: 0; }
+.timeline .tl-year {
+  position: absolute;
+  left: 0; top: 0;
+  width: 80px;
+  padding: 3px 0;
+  text-align: center;
+  font-family: $font-family-monospace;
+  font-size: 15px;
+  font-weight: 500;
+  color: #ffffff;
+  background: $primary;
+  border-radius: 14px;
+}
+.timeline .tl-item p { margin: 0; }
+.timeline .tl-step, .timeline .tl-src { display: block; }
+.timeline .tl-step { font-weight: 500; line-height: 1.45; }
+.timeline .tl-src {
+  margin-top: 4px !important;
+  font-size: 15px;
+  line-height: 1.45;
+  color: #5f6b72;
+}
+.timeline .tl-src a { overflow-wrap: anywhere; }
+
+// ---- PROSPERO draft answers ------------------------------------------------
+// The draft answer looks like the field on the PROSPERO form, as in the class
+// slides: a dark header, the text box, each clause tinted with its number, and
+// a key of the same colours under it.
+
+$hl-c1: #2a9d8f; $hl-c1-bg: #dff3f0;
+$hl-c2: #c98a12; $hl-c2-bg: #fbefd9;
+$hl-c3: #5b4fb0; $hl-c3-bg: #e7e4f6;
+$hl-c4: #c0425a; $hl-c4-bg: #fbe3e8;
+$hl-c5: #3f8f3f; $hl-c5-bg: #e3f2e3;
+
+.pform {
+  margin: 1.5rem 0 1rem;
+  border: 2px solid #14213d;
+  background: #ffffff;
+}
+.pform .pf-head {
+  display: block;
+  padding: 7px 16px;
+  background: #14213d;
+  color: #ffffff;
+  font-family: $font-family-monospace;
+  font-size: 13px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.pform .pf-box {
+  margin: 14px 16px;
+  padding: 12px 14px;
+  border: 1px solid #c9ccd1;
+  line-height: 1.9;
+}
+.pform > p:empty { display: none; }
+.pform .pf-label {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #5f6b72;
+  line-height: 1.4;
+}
+.pform .pf-box p { margin: 0; }
+.hl { padding: 1px 2px; border-bottom: 2px solid; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.hl .tag, .k-item .dot {
+  display: inline-block;
+  min-width: 20px; height: 20px;
+  margin-left: 3px;
+  border-radius: 10px;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 20px;
+  text-align: center;
+  vertical-align: 1px;
+}
+.k-item .dot { margin: 0 8px 0 0; }
+@each $n, $c, $bg in (1, $hl-c1, $hl-c1-bg), (2, $hl-c2, $hl-c2-bg), (3, $hl-c3, $hl-c3-bg),
+                    (4, $hl-c4, $hl-c4-bg), (5, $hl-c5, $hl-c5-bg) {
+  .hl.c#{$n} { background: $bg; border-color: $c; }
+  .hl.c#{$n} .tag, .k-item.c#{$n} .dot { background: $c; }
+  .k-item.c#{$n} { border-left-color: $c; background: rgba($bg, 0.45); }
+}
+.pkey { margin: 0 0 1.5rem; }
+.pkey .k-item {
+  margin: 8px 0;
+  padding: 10px 14px;
+  border-left-width: 5px; border-left-style: solid;
+}
+.pkey .k-item p:last-child, .pkey .k-item ul:last-child { margin-bottom: 0; }
+
+// ---- chapter checklist, by class block ------------------------------------
+.checklist-blocks { margin: 1.2rem 0 1.5rem; }
+.checklist-blocks .cl-block {
+  margin: 0 0 14px;
+  border: 2px solid #14213d;
+  background: #ffffff;
+}
+.checklist-blocks .cl-blk {
+  display: block;
+  padding: 6px 14px;
+  background: #14213d;
+  color: #ffffff;
+  font-family: $font-family-monospace;
+  font-size: 13px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.checklist-blocks .cl-block > p,
+.checklist-blocks .cl-block > ol { margin-left: 16px; margin-right: 16px; }
+.checklist-blocks .cl-block > p:first-of-type { margin-top: 0; }
+.checklist-blocks .cl-block > ol { columns: 2; column-gap: 28px; margin-top: 8px; margin-bottom: 12px; font-size: 16px; }
+.checklist-blocks .cl-block > ol li { break-inside: avoid; }
