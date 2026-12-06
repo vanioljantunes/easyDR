@@ -122,25 +122,33 @@ count **contrasts** for the model, and state the difference in the methods.
 
 #### Step 2. Three doses per study
 
-This is the condition that separates a dose-response review from every other
-kind. A study with two exposure groups can tell us whether high differs from
-low. It cannot tell us the shape of anything, because two points define a line
-and leave nothing over to test it with.
+Our main analysis is a restricted cubic spline, the model we will meet in
+Chapter 4, and the spline sets this condition. In the two-stage approach the
+curve is first fitted inside each study, so each study needs at least three
+levels: the reference and two doses. A study with two exposure groups can tell
+us whether high differs from low. It cannot tell us the shape of anything,
+because two points define a line and leave nothing over to test it with.
 
-Three levels means the reference and two doses. That is enough for a
-two-stage restricted cubic spline, the model we will meet in Chapter 4. An
-Emax curve, which rises and then levels off, needs **four** levels. The tables
-we just printed count the levels: every aripiprazole trial reports three or
-four dose arms, and every coffee cohort reports between three and six intake
-categories. Both examples pass, which is not the usual experience. In most
-searches this is the step that removes half the hits.
+The one-stage approach can keep studies with only two levels, because it fits
+every study at once and borrows the shape from the others. We do not count on
+it here. A two-level study adds almost nothing to the shape, and the model
+leans on assumptions the rest of the data have to carry, so we keep it as a
+sensitivity analysis and leave it out of the viability count.
+
+The reference level does not have to be the same dose in every study. One
+cohort may start at zero cups and another at one, and each is expressed
+against its own lowest level. A shared reference, such as placebo or zero
+intake, is still better, because every study then starts from the same point.
+
+The tables we just printed count the levels: every aripiprazole trial reports
+three or four dose arms, and every coffee cohort reports between three and six
+intake categories. Both examples pass, which is not the usual experience. In
+most searches this is the step that removes half the hits.
 
 #### Step 3. A usable reference in every study
 
-Every study needs one level that the others are expressed against. It is
-often placebo or never-exposed, and it does not have to be. The lowest dose a
-study reports will serve, though a placebo or a zero dose pools more easily
-because every study then shares the same starting point.
+Every study needs one level that the others are expressed against, and as we
+saw in Step 2 it can be the study's own lowest dose.
 
 In the workbook the reference row is the one with `TE` = 1 and empty limits,
 and **{easyDR}** finds it on its own. Let us check that each coffee cohort has
@@ -172,17 +180,13 @@ standard deviations, behind each level.
 
 For continuous data we need a mean, a standard deviation and an n per level:
 
-```{r}
-head(ma$Crippa_2016_aripiprazole, 4)
-```
+![The first two trials of the `Crippa_2016_aripiprazole` sheet: one row per dose arm, with `mean`, `sd` and `n`.](images/sheet-aripiprazole-head.png){#fig-sheet-aripiprazole}
 
 `mean`, `sd` and `n` are all present, so the continuous example is complete.
 For binary data we need the cases and totals, with the effect and its limits
 wherever the paper reports them:
 
-```{r}
-head(ma$Larsson_2011, 4)
-```
+![The first three cohorts of the `Larsson_2011` sheet: `event` and `n` per category, then `TE`, `lower` and `upper`.](images/sheet-larsson-head.png){#fig-sheet-larsson}
 
 `event` and `n`, then `TE` with `lower` and `upper`. We see that the reference
 row carries `TE` = 1 and no limits, which is correct: the reference is the
