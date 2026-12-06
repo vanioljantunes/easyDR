@@ -201,28 +201,6 @@ easydr_forest <- function(x, at = NULL, increment = NULL, main = NULL, xlab = NU
   # A subgroup forest adds the test for subgroup interaction under them.
   sub_y    <- if (use_sub) -3 else lin_y
   ylim     <- c(sub_y - 0.5, rule_y + 1)
-  # Each subtotal with its tests, and the overall row with its tests, sit in
-  # an outlined box in a subgroup forest.
-  boxes <- NULL
-  if (use_sub) {
-    for (i in which(plan$kind == "subtotal")) {
-      j <- i
-      while (j < n && plan$kind[j + 1L] == "note") j <- j + 1L
-      boxes <- rbind(boxes, data.frame(top = plan$y[i] + 0.5, bottom = plan$y[j] - 0.5))
-    }
-    boxes <- rbind(boxes, data.frame(top = plan$y[plan$kind == "pooled"] + 0.5,
-                                     bottom = sub_y - 0.5))
-  }
-  box_layers <- function(left = FALSE, right = FALSE) {
-    if (is.null(boxes)) return(list())
-    seg <- function(x, xend, y, yend) ggplot2::annotate(
-      "segment", x = x, xend = xend, y = y, yend = yend,
-      colour = "grey20", linewidth = 0.5)
-    c(list(seg(-Inf, Inf, boxes$top, boxes$top),
-           seg(-Inf, Inf, boxes$bottom, boxes$bottom)),
-      if (left) list(seg(-Inf, -Inf, boxes$bottom, boxes$top)),
-      if (right) list(seg(Inf, Inf, boxes$bottom, boxes$top)))
-  }
   is_study <- plan$kind == "study"
   zebra    <- dr_zebra(plan$y[is_study])
 
@@ -279,13 +257,13 @@ easydr_forest <- function(x, at = NULL, increment = NULL, main = NULL, xlab = NU
     lab_cols, lab_right, ypos = plan$y, face = plan$face,
     header_y = header_y, ylim = ylim, zebra = zebra, notes = notes,
     center = c(FALSE, rep(centered, length(lab_cols) - 1L)),
-    header_vjust = 0, rule = rule) + box_layers(left = TRUE)
+    header_vjust = 0, rule = rule)
   p_values <- dr_text_panel(
     val_cols, c(identical(just, "right"), !identical(just, "left")),
     ypos = plan$y, face = plan$face,
     header_y = header_y, ylim = ylim, zebra = zebra,
     center = rep(centered, 2L), header_vjust = 0,
-    rule = rule) + box_layers(right = TRUE)
+    rule = rule)
 
   # The effect panel. Squares have area proportional to weight, which is what
   # a reader reads off a square, and a diamond spans a pooled interval.
@@ -368,8 +346,7 @@ easydr_forest <- function(x, at = NULL, increment = NULL, main = NULL, xlab = NU
                                 labels = ticks$labels[keep]) +
     ggplot2::coord_cartesian(xlim = c(lo, hi), ylim = ylim) +
     ggplot2::labs(x = xlab) +
-    dr_gg_theme(axis = FALSE) +
-    box_layers()
+    dr_gg_theme(axis = FALSE)
 
   if (is.null(main)) {
     main <- paste0("Dose-response trend per study (", x$sm_label, ")")
@@ -390,7 +367,7 @@ easydr_forest <- function(x, at = NULL, increment = NULL, main = NULL, xlab = NU
 
   body_h <- grid::unit((ylim[2] - ylim[1]) * row.height, "inches") +
     grid::unit(0.40, "inches")
-  # No footer unless one is asked for: the columns and the boxes say what
+  # No footer unless one is asked for: the columns and the labels say what
   # the rows are.
   # The footer is wrapped to the width the figure actually has, and counted
   # into the height that is handed back. A caller opens a device at that
