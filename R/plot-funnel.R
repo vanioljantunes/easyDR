@@ -300,7 +300,7 @@ easydr_funnel <- function(x, at = NULL, main = NULL, xlab = NULL, ylab = NULL,
   foot_h <- tab_h + why_h
 
   n_studies <- length(unique(as.character(x$frame$studlab)))
-  hdr <- dr_funnel_header(main, paste0(dr_stage_label(x), " · ",
+  hdr <- dr_funnel_header(main, paste0(dr_stage_label(x), " \u00b7 ",
                                        n_studies, " studies"), "")
   spec <- dr_file_spec(file.name, filetype, path, width, height,
                        what = "easydr_funnel()")
