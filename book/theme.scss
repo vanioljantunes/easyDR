@@ -521,3 +521,18 @@ $hl-c5: #3f8f3f; $hl-c5-bg: #e3f2e3;
 .checklist-blocks .cl-block > p:first-of-type { margin-top: 0; }
 .checklist-blocks .cl-block > ol { columns: 2; column-gap: 28px; margin-top: 8px; margin-bottom: 12px; font-size: 16px; }
 .checklist-blocks .cl-block > ol li { break-inside: avoid; }
+
+// ---- justified body text, per chapter -------------------------------------
+// A chapter opts in with `body-classes: justify-text` in its front matter.
+// Prose only: tables, captions, code and the PROSPERO boxes keep their own
+// alignment.
+body.justify-text main.content > p,
+body.justify-text main.content > section p,
+body.justify-text main.content li,
+body.justify-text .callout-body-container p,
+body.justify-text .pkey .k-item p {
+  text-align: justify;
+  hyphens: auto;
+}
+body.justify-text figcaption p,
+body.justify-text .pform p { text-align: left; hyphens: manual; }

@@ -1,3 +1,7 @@
+---
+body-classes: justify-text
+---
+
 # Registering on PROSPERO and risk of bias {#sec-prospero}
 
 ```{r}
