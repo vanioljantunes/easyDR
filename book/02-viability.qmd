@@ -327,17 +327,11 @@ aripiprazole meta-analysis we already met in Chapter 1.
 
 ### The aripiprazole trials
 
-```{r}
-#| label: tbl-examples
-#| tbl-cap: "The practical example of this chapter."
-knitr::kable(data.frame(
-  `Author, Year`    = "Crippa and Orsini, 2016",
-  Population        = "Schizophrenia or psychotic disorder",
-  Intervention      = "Aripiprazole",
-  `Available doses` = "0 (placebo), 2, 5, 10, 15, 20, 30 mg/day",
-  check.names = FALSE
-))
-```
+| Author, Year | Population | Intervention | Available doses |
+|:---|:---|:---|:---|
+| Crippa and Orsini, 2016 | Schizophrenia or psychotic disorder | Aripiprazole | 0 (placebo), 2, 5, 10, 15, 20, 30 mg/day |
+
+: The practical example of this chapter. {#tbl-examples}
 
 The extraction table is one row per dose arm, five trials and eighteen rows,
 with the placebo arm first in every trial as its reference:
@@ -427,19 +421,13 @@ the title or abstract, and you will judge them at full-text screening.
 The three examples from Chapter 1 show the pattern. The strings are
 illustrative, not the ones the authors published:
 
-```{r}
-#| label: tbl-search
-#| tbl-cap: "The two search concepts, for the three examples of Chapter 1. Illustrative strings."
-knitr::kable(data.frame(
-  Example      = c("Crippa and Orsini, 2016", "Furukawa et al., 2019", "JAMA, 2024"),
-  Population   = c('("schizophrenia" OR "psychotic disorder")',
-                   '("major depressive disorder" OR "depression")',
-                   '("adults" OR "exercise trial")'),
-  Intervention = c('("aripiprazole")',
-                   '("SSRI" OR named agents)',
-                   '("aerobic exercise" OR "physical activity")')
-))
-```
+| Example | Population | Intervention |
+|:---|:---|:---|
+| Crippa and Orsini, 2016 | ("schizophrenia" OR "psychotic disorder") | ("aripiprazole") |
+| Furukawa et al., 2019 | ("major depressive disorder" OR "depression") | ("SSRI" OR named agents) |
+| JAMA, 2024 | ("adults" OR "exercise trial") | ("aerobic exercise" OR "physical activity") |
+
+: The two search concepts, for the three examples of Chapter 1. Illustrative strings. {#tbl-search}
 
 Two further rules are worth carrying into the protocol.
 

@@ -13,6 +13,15 @@ knitr::opts_chunk$set(collapse = FALSE, comment = "", fig.align = "center")
 options(width = 66)
 ```
 
+```{r}
+#| include: false
+# The class workbook, one data set per sheet, as in Chapters 2 and 4.
+xl <- "data/easydr-data.xlsx"
+ma <- lapply(readxl::excel_sheets(xl), function(x)
+  as.data.frame(readxl::read_excel(xl, sheet = x)))
+names(ma) <- readxl::excel_sheets(xl)
+```
+
 By now we have judged whether a question is viable, registered it, and fitted
 a curve. What remains is the part reviewers actually read. In this chapter we
 walk through the manuscript in the order it appears on the page: the abstract,
@@ -458,19 +467,13 @@ par(op)
 
 Table 1 has one row per study: the design, how many dose categories it
 reported, the range those categories cover, and the people behind them. Let us
-build it from the data of Di Giuseppe and colleagues, which dosresmeta ships
-as `fish_ra`. First we put it in the columns easyDR reads.
+build it from the data of Di Giuseppe and colleagues, which the class workbook
+carries as the `DiGiuseppe_2014` sheet, already in the columns easyDR reads.
+
+![The first rows of the `DiGiuseppe_2014` sheet.](images/sheet-digiuseppe-head.png){#fig-sheet-digiuseppe}
 
 ```{r}
-# Rename the dosresmeta columns to the easyDR template
-data(fish_ra)
-fish <- data.frame(
-  studlab = fish_ra$author, type = fish_ra$type, dose = fish_ra$dose,
-  event = fish_ra$cases, n = fish_ra$n, TE = exp(fish_ra$logrr),
-  lower = ifelse(fish_ra$se > 0,
-                 exp(fish_ra$logrr - qnorm(0.975) * fish_ra$se), NA),
-  upper = ifelse(fish_ra$se > 0,
-                 exp(fish_ra$logrr + qnorm(0.975) * fish_ra$se), NA))
+fish <- ma$DiGiuseppe_2014
 ```
 
 ```{r}
@@ -609,7 +612,7 @@ the aripiprazole curve like this:
 
 Crippa, 2016; Dose-response meta-analysis of differences in means;
 10.1186/s12874-016-0189-0. Results text, verbatim; their Figure 2 is the
-published curve. Let us refit it from `ari`, the same five trials, with the
+published curve. Let us refit it from the `Crippa_2016_aripiprazole` sheet, the same five trials, with the
 knots the paper used: 0, 10 and 30 mg/day, the 10th, 50th and 90th percentiles
 of the doses.
 
@@ -618,9 +621,7 @@ of the doses.
 #| fig-cap: "Figure 3: the aripiprazole curve of Crippa and Orsini (2016) refitted with easyDR, mean difference in PANSS change, restricted cubic spline."
 #| fig-width: 7
 #| fig-height: 4.6
-data(ari)
-aripip <- data.frame(studlab = ari$author, dose = ari$dose, mean = ari$y,
-                     sd = ari$sd, n = ari$n)
+aripip <- ma$Crippa_2016_aripiprazole
 
 ari_fit <- easydr(aripip, sm = "MD", shape = "rcs", knots = c(0, 10, 30),
                   dose.unit = "mg/day")
@@ -677,28 +678,17 @@ like this for red meat and bladder cancer:
 Crippa, 2018; Red and processed meat consumption and risk of bladder cancer:
 a dose-response meta-analysis of epidemiological studies;
 10.1007/s00394-016-1356-0. Results text, verbatim. Their Figure 2 is the
-published forest. Let us refit it from `red_bc`, the same 13 studies, which
-dosresmeta ships. Five studies give no counts per category, so they keep
+published forest. Let us refit it from the `Crippa_2018_redmeat` sheet of
+the class workbook, the same 13 studies in the paper's order. Five studies give no counts per category, so they keep
 independent contrasts, and the authors used the DerSimonian and Laird
 estimator (`method.tau = "mm"`).
 
+![The first rows of the `Crippa_2018_redmeat` sheet.](images/sheet-redmeat-head.png){#fig-sheet-redmeat}
+
 ```{r}
-# Rename the columns and keep the studies in the paper's order
-data(red_bc)
-red <- data.frame(
-  id = red_bc$id,
-  studlab = paste0(sub(" et al.", "", red_bc$author, fixed = TRUE),
-                   ", ", red_bc$year),
-  dose = red_bc$dose, event = red_bc$cases, n = red_bc$n,
-  TE = red_bc$rr, lower = red_bc$lrr, upper = red_bc$urr,
-  design = factor(ifelse(red_bc$type == "cc", "Case-control", "Cohort"),
-                  c("Cohort", "Case-control")))
-red$studlab[red$id == 10] <- "Michaud, 2006 (a)"
-red$studlab[red$id == 11] <- "Michaud, 2006 (b)"
-red$lower[red$TE == 1 & red_bc$se == 0] <- NA
-red$upper[is.na(red$lower)] <- NA
-paper_order <- c(13, 11, 10, 6, 5, 4, 14, 9, 8, 7, 3, 2, 1)
-red <- red[order(match(red$id, paper_order)), ]
+red <- ma$Crippa_2018_redmeat
+# Cohorts first, as in the paper
+red$design <- factor(red$design, c("Cohort", "Case-control"))
 ```
 
 ```{r}
@@ -752,8 +742,9 @@ reached, which is the reason to report both.
 
 The fifth figure, optional, draws one curve per subgroup over the overall
 fit. Crippa and colleagues pooled coffee and all-cause mortality. The paper
-is not open access, so its figure is not shown here, yet the data are in
-dosresmeta as `coffee_mort`: 22 studies with cases and participants.
+is not open access, so its figure is not shown here, yet the data are in the
+`Crippa_2014_mortality` sheet: 22 studies with cases and participants, and the
+sex each estimate refers to.
 
 > _The largest risk reductions were observed for 4 cups/day for all-cause
 > mortality (16%, 95% confidence interval: 13, 18)._ **(1)** _Stratified by
@@ -770,24 +761,11 @@ cardiovascular disease, and cancer: a dose-response meta-analysis;
 10.1093/aje/kwu194. The first sentence is verbatim from the abstract; the
 second is written from our refit of the authors' data, which follows.
 
+![The first rows of the `Crippa_2014_mortality` sheet.](images/sheet-coffeemort-head.png){#fig-sheet-coffeemort}
+
 ```{r}
-# Rename the columns; studies reported twice get their sex in the label
-data(coffee_mort)
-twice <- ave(coffee_mort$id, coffee_mort$author, coffee_mort$year,
-             FUN = function(z) length(unique(z))) > 1
-coffee <- data.frame(
-  studlab = paste0(coffee_mort$author, " ", coffee_mort$year,
-                   ifelse(twice, paste0(" (", coffee_mort$gender, ")"), "")),
-  dose = coffee_mort$dose, event = coffee_mort$cases, n = coffee_mort$n,
-  TE = exp(coffee_mort$logrr),
-  lower = ifelse(coffee_mort$se > 0,
-                 exp(coffee_mort$logrr - qnorm(0.975) * coffee_mort$se), NA),
-  upper = ifelse(coffee_mort$se > 0,
-                 exp(coffee_mort$logrr + qnorm(0.975) * coffee_mort$se), NA),
-  design = coffee_mort$type,
-  sex = factor(c(F = "Women", M = "Men",
-                 "M/F" = "Women and men")[coffee_mort$gender],
-               c("Women", "Men", "Women and men")))
+coffee <- ma$Crippa_2014_mortality
+coffee$sex <- factor(coffee$sex, c("Women", "Men", "Women and men"))
 ```
 
 ```{r}

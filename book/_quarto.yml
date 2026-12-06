@@ -44,6 +44,7 @@ format:
     toc-title: "In this chapter"
     number-sections: true
     code-copy: true
+    highlight-style: cobalt.theme
     code-overflow: wrap
     link-external-newwindow: true
     anchor-sections: true

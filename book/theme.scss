@@ -569,3 +569,21 @@ body.justify-text .pform p { text-align: left; hyphens: manual; }
   margin-right: 6px;
 }
 @media print { .section-bar { display: none !important; } }
+
+// ---- code chunks in RStudio's Cobalt -------------------------------------
+// The source of every chunk reads like the editor the class uses. Token
+// colours come from cobalt.theme; here the block itself and its copy button.
+// Printed output stays on the light background, so code and result never blur.
+div.sourceCode,
+div.sourceCode pre.sourceCode {
+  background-color: #002240 !important;
+  border-color: #002240 !important;
+  color: #ffffff;
+}
+div.sourceCode pre.sourceCode { padding: 12px 14px; }
+.code-copy-button > .bi::before { filter: invert(1) brightness(2); }
+.code-copy-button:hover > .bi::before { filter: invert(1) brightness(2) opacity(0.7); }
+.cell-output pre, .cell-output pre code {
+  background-color: #f6f5f1;
+  color: #212529;
+}

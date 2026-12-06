@@ -116,19 +116,15 @@ would have to ask you what you meant, you wrote a preference.
 This matters more in a dose-response review than in an ordinary one, because this design has more defensible analyses than any other in the
 meta-analytic family. Let us count the choices a protocol has to commit to.
 
-```{r}
-#| label: tbl-shapes-count
-#| tbl-cap: "The modelling choices a dose-response protocol has to commit to, with the defensible options in each."
-knitr::kable(data.frame(
-  Choice = c("Functional form", "Knot placement, for a spline",
-             "Pooling stage", "Reference level", "Dose assigned to a category"),
-  Options = c("linear, log, quadratic, cubic, rcs, fp, emax, hyperbolic_emax",
-              "three knots, placed at any of five common percentiles",
-              "two-stage or one-stage",
-              "study reference, or re-expressed to a common one",
-              "median or mean, midpoint, or a stated rule for open categories")
-))
-```
+| Choice | Options |
+|:---|:---|
+| Functional form | linear, log, quadratic, cubic, rcs, fp, emax, hyperbolic_emax |
+| Knot placement, for a spline | three knots, placed at any of five common percentiles |
+| Pooling stage | two-stage or one-stage |
+| Reference level | study reference, or re-expressed to a common one |
+| Dose assigned to a category | median or mean, midpoint, or a stated rule for open categories |
+
+: The modelling choices a dose-response protocol has to commit to, with the defensible options in each. {#tbl-shapes-count}
 
 We see that five decisions are open before a single number is read, and that
 none of them has one right answer. Multiply the options together and the same
