@@ -1,6 +1,7 @@
 test_that("xmax reports an interior turning point only with evidence of non-linearity", {
   path <- testthat::test_path("..", "..", "book", "data", "easydr-data.xlsx")
   skip_if_not(file.exists(path))
+  skip_if_not_installed("readxl")
   d <- as.data.frame(readxl::read_excel(path, sheet = "Larsson_2011"))
   fit <- easydr(d, sm = "RR", shape = "rcs", knots = c(0.25, 0.5, 0.75),
                 dose.unit = "cups/day")
@@ -37,6 +38,7 @@ test_that("xmax refuses an extremum on the edge of the observed doses", {
 test_that("the overall association test matches the linear slope and skips Emax", {
   path <- testthat::test_path("..", "..", "book", "data", "easydr-data.xlsx")
   skip_if_not(file.exists(path))
+  skip_if_not_installed("readxl")
   d <- as.data.frame(readxl::read_excel(path, sheet = "Larsson_2011"))
   lin <- easydr(d, sm = "RR", shape = "linear", dose.unit = "cups/day")
   ov <- dr_overall_test(lin)
@@ -54,6 +56,7 @@ test_that("the overall association test matches the linear slope and skips Emax"
 test_that("the subgroup table compares every level at the overall's doses", {
   path <- testthat::test_path("..", "..", "book", "data", "easydr-data.xlsx")
   skip_if_not(file.exists(path))
+  skip_if_not_installed("readxl")
   d <- as.data.frame(readxl::read_excel(path, sheet = "Larsson_2011"))
   fs <- easydr(d, sm = "RR", shape = "rcs", knots = c(0.25, 0.5, 0.75),
                dose.unit = "cups/day", subgroup = "nordic")
