@@ -580,27 +580,15 @@ depends on how it was conducted, not on what we intend to do with it
 afterwards. **The tool follows the design of the study being rated**, as the
 MAA course teaches.
 
-```{r}
-#| label: tbl-rob
-#| tbl-cap: "The risk of bias tool follows the design of the study being rated."
-knitr::kable(data.frame(
-  Design = c("Randomised trial",
-             "Non-randomised study of an intervention",
-             "Cohort study of an exposure",
-             "Single-arm study or case series",
-             "Case-control study"),
-  Tool = c("RoB 2",
-           "ROBINS-I",
-           "ROBINS-E",
-           "JBI Checklist for Case Series",
-           "JBI Checklist for Case Control Studies"),
-  Where = c("riskofbias.info/welcome/rob-2-0-tool",
-            "riskofbias.info/welcome/robins-i-v2",
-            "riskofbias.info/welcome/robins-e-tool",
-            "jbi.global/critical-appraisal-tools",
-            "jbi.global/critical-appraisal-tools")
-))
-```
+| Design | Tool | Where |
+|:---|:---|:---|
+| Randomised trial | RoB 2 | [riskofbias.info/welcome/rob-2-0-tool](https://www.riskofbias.info/welcome/rob-2-0-tool) |
+| Non-randomised study of an intervention | ROBINS-I | [riskofbias.info/welcome/robins-i-v2](https://www.riskofbias.info/welcome/robins-i-v2) |
+| Cohort study of an exposure | ROBINS-E | [riskofbias.info/welcome/robins-e-tool](https://www.riskofbias.info/welcome/robins-e-tool) |
+| Single-arm study or case series | JBI Checklist for Case Series | [jbi.global/critical-appraisal-tools](https://jbi.global/critical-appraisal-tools) |
+| Case-control study | JBI Checklist for Case Control Studies | [jbi.global/critical-appraisal-tools](https://jbi.global/critical-appraisal-tools) |
+
+: The risk of bias tool follows the design of the study being rated. {#tbl-rob}
 
 One detail of the PROSPERO screen is worth knowing before it is reached. **A
 JBI tick has to name its own checklist.** JBI publishes a checklist per design,
@@ -609,21 +597,14 @@ ambiguous, so the table above names each one.
 
 Dose-response reviews mix designs more often than other reviews do, because the
 exposure is a quantity, and quantities get measured in whatever study happens
-to record them. Our two examples show it. Let us look at the binary one.
-
-```{r}
-#| label: tbl-designs
-#| tbl-cap: "The design of each study in the binary example, as the extraction sheet recorded it."
-knitr::kable(unique(alcohol_cvd[c("studlab", "design")]), row.names = FALSE,
-             col.names = c("Study", "Design"))
-```
-
-We see that four of the six contrasts come from case-control studies and two
-from studies reporting cumulative incidence, which are cohorts of an exposure.
-The cohorts would be rated with **ROBINS-E** and the case-control studies with
-the **JBI Checklist for Case Control Studies**. The five aripiprazole studies,
-by contrast, are randomised, fixed-dose trials, so a single tool serves for all
-of them, and it is **RoB 2**.
+to record them. A review of alcohol and cardiovascular disease, like the one
+we registered above, will usually find prospective cohorts next to
+case-control studies. The cohorts are rated with **ROBINS-E** and the
+case-control studies with the **JBI Checklist for Case Control Studies**. Our
+two worked examples are simpler: the 16 coffee cohorts of Larsson and Orsini
+are all cohorts of an exposure, so ROBINS-E serves for every one, and the five
+aripiprazole studies are randomised, fixed-dose trials, so a single tool
+serves for them too, and it is **RoB 2**.
 
 **When cohort and case-control studies are pooled, rate them with one tool, or
 report the two ratings separately.** Ratings from two different tools are not
