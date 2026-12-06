@@ -1,0 +1,12 @@
+bibentry(
+  bibtype = "Manual",
+  title   = "{easyDR}: Dose-Response Meta-Analysis, Made Teachable",
+  author  = person("Vanio", "Antunes"),
+  year    = "2026",
+  note    = paste("R package version", meta$Version),
+  url     = "https://github.com/vanioljantunes/easyDR",
+  textVersion = paste0(
+    "Antunes V (2026). easyDR: Dose-Response Meta-Analysis, Made Teachable. ",
+    "R package version ", meta$Version, ". https://github.com/vanioljantunes/easyDR"
+  )
+)
