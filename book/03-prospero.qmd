@@ -62,38 +62,6 @@ which studies meet the criteria may be done. What may not be done is
 extracting the numbers, because the numbers are what the analysis plan is
 about, and a plan written after seeing them is not a plan.
 
-Why insist on this harder in a dose-response review than in an ordinary one?
-Because this design has more defensible analyses than any other in the
-meta-analytic family. Let us count the choices a protocol has to commit to.
-
-```{r}
-#| label: tbl-shapes-count
-#| tbl-cap: "The modelling choices a dose-response protocol has to commit to, with the defensible options in each."
-knitr::kable(data.frame(
-  Choice = c("Functional form", "Knot placement, for a spline",
-             "Pooling stage", "Reference level", "Dose assigned to a category"),
-  Options = c("linear, log, quadratic, cubic, rcs, fp, emax, hyperbolic_emax",
-              "three knots, placed at any of five common percentiles",
-              "two-stage or one-stage",
-              "study reference, or re-expressed to a common one",
-              "median or mean, midpoint, or a stated rule for open categories")
-))
-```
-
-We see that five decisions are open before a single number is read, and that
-none of them has one right answer. Multiply the options together and the same
-extraction sheet supports well over a hundred analyses, each of which would
-survive peer review on its own. Some of them will show a rising curve, some a
-plateau, some a J shape. Choosing among them after seeing all of them is the
-practice known as **researcher degrees of freedom**, and in this design the
-freedom is unusually wide.
-
-This is why `easydr()` has no default shape. Asking for a fit without naming
-`shape` produces an error rather than a straight line, and the error lists what
-may be written instead. The package refuses the choice because the choice is a
-claim about biology, and the place for it is the protocol, with a reason beside
-it.
-
 #### Talk in the future
 
 **Every section describes what will be done, not what has already been done.**
@@ -139,6 +107,39 @@ would arrive at the same primary model you did, you wrote a plan. If the person
 would have to ask you what you meant, you wrote a preference.
 :::
 
+### Why prespecify the model
+
+This matters more in a dose-response review than in an ordinary one, because this design has more defensible analyses than any other in the
+meta-analytic family. Let us count the choices a protocol has to commit to.
+
+```{r}
+#| label: tbl-shapes-count
+#| tbl-cap: "The modelling choices a dose-response protocol has to commit to, with the defensible options in each."
+knitr::kable(data.frame(
+  Choice = c("Functional form", "Knot placement, for a spline",
+             "Pooling stage", "Reference level", "Dose assigned to a category"),
+  Options = c("linear, log, quadratic, cubic, rcs, fp, emax, hyperbolic_emax",
+              "three knots, placed at any of five common percentiles",
+              "two-stage or one-stage",
+              "study reference, or re-expressed to a common one",
+              "median or mean, midpoint, or a stated rule for open categories")
+))
+```
+
+We see that five decisions are open before a single number is read, and that
+none of them has one right answer. Multiply the options together and the same
+extraction sheet supports well over a hundred analyses, each of which would
+survive peer review on its own. Some of them will show a rising curve, some a
+plateau, some a J shape. Choosing among them after seeing all of them is the
+practice known as **researcher degrees of freedom**, and in this design the
+freedom is unusually wide.
+
+This is why `easydr()` has no default shape. Asking for a fit without naming
+`shape` produces an error rather than a straight line, and the error lists what
+may be written instead. The package refuses the choice because the choice is a
+claim about biology, and the place for it is the protocol, with a reason beside
+it.
+
 ## PROSPERO: main differences
 
 Now to the form itself. The PROSPERO record has twelve sections and roughly
@@ -146,38 +147,25 @@ forty numbered questions, and most of them are filled in exactly as they would
 be for any review. Let us go only to the ones this design forces us to word
 differently.
 
-```{r}
-#| label: tbl-fields
-#| tbl-cap: "The numbered PROSPERO questions a dose-response review answers differently, and what changes in each."
-knitr::kable(data.frame(
-  Question = c("1.5 Review objectives",
-               "2.1 Population",
-               "2.2 Intervention(s) or exposure(s)",
-               "2.3 Comparator(s) or control(s)",
-               "2.4 Study design",
-               "8.1 Main outcomes",
-               "9.1 Strategy for data synthesis"),
-  Changes = c(
-    "Asks for the shape of the association, not whether one exists",
-    "Says which part of the intake range the population covers",
-    "Names one unit, the conversion rule and one dose per category",
-    "A level rather than a group: each study's own reference",
-    "Names each design; the three-level rule stays out of it",
-    "One outcome per curve, with the effect measure beside it",
-    "The covariance, the pooling stage, the shapes, the knots")
-))
-```
-
-We see that the changes cluster in Section 2, which defines eligibility, and in
+The changes cluster in Section 2, which defines eligibility, and in
 Section 9, which defines the analysis. Searching, Section 6, changed too, but
 we settled that in Chapter 2 when we agreed to keep the outcome out of the
 search string.
 
-Each field below shows the draft answer as it would be typed into the box,
-followed by what each numbered phrase of the draft does. The numbers match the
-phrases of the draft, in order.
+| Question | Changes |
+|:---|:---|
+| [1.5 Review objectives](#prospero-objectives) | Asks for the shape of the association, not whether one exists |
+| [2.1 Population](#prospero-population) | Says which part of the intake range the population covers |
+| [2.2 Intervention(s) or exposure(s)](#prospero-exposure) | Names one unit, the conversion rule and one dose per category |
+| [2.3 Comparator(s) or control(s)](#prospero-comparator) | A level rather than a group: each study's own reference |
+| [2.4 Study design](#prospero-design) | Names each design; the three-level rule stays out of it |
+| [8.1 Main outcomes](#prospero-outcomes) | One outcome per curve, with the effect measure beside it |
+| [9.1 Strategy for data synthesis](#prospero-synthesis) | The covariance, the pooling stage, the shapes, the knots |
 
-### 1.5 Review objectives
+: The numbered PROSPERO questions a dose-response review answers differently, and what changes in each. {#tbl-fields}
+
+
+### 1.5 Review objectives {#prospero-objectives}
 
 **Question 1.5**, 10 to 200 words, required.
 
@@ -187,6 +175,10 @@ outcome. Our question is different in kind. We ask how the association
 after some intake, reverses, or shows no trend at all. A protocol whose
 question is "is alcohol associated with cardiovascular disease" has registered
 the wrong review, and every field downstream inherits the error.
+
+Each field below shows the draft answer as it would be typed into the box,
+followed by what each numbered phrase of the draft does. The numbers match the
+phrases of the draft, in order.
 
 ::: {.pform}
 [PROSPERO · draft answer]{.pf-head}
@@ -219,7 +211,7 @@ here, once.
 
 :::
 
-### 2.1 Population
+### 2.1 Population {#prospero-population}
 
 **Question 2.1**, an inclusion box and an exclusion box.
 
@@ -245,27 +237,11 @@ half of the curve, however many of them there are.
 
 :::
 
-::: {.pkey}
+1. **Who the participants are.**
+2. **Part of the intake range.** A cohort of light drinkers is a legitimate study of alcohol. It cannot tell us what happens at 60 grams a day, and flagging it now means a band that opens out at the right-hand edge of the figure will not surprise us later.
+3. **Outcome already present.** A population selected for the outcome cannot tell us how the risk of that outcome changes with intake.
 
-::: {.k-item .c1}
-[1]{.dot} **Who the participants are.**
-:::
-
-::: {.k-item .c2}
-[2]{.dot} **Part of the intake range.** A cohort of light drinkers is a legitimate
-study of alcohol. It cannot tell us what happens at 60 grams a day, and
-flagging it now means a band that opens out at the right-hand edge of the
-figure will not surprise us later.
-:::
-
-::: {.k-item .c3}
-[3]{.dot} **Outcome already present.** A population selected for the outcome cannot
-tell us how the risk of that outcome changes with intake.
-:::
-
-:::
-
-### 2.2 Intervention(s) or exposure(s)
+### 2.2 Intervention(s) or exposure(s) {#prospero-exposure}
 
 **Question 2.2**, PICO tags (Alcoholic Drink, Ethanol) and two boxes.
 
@@ -316,7 +292,7 @@ axis.
 
 :::
 
-### 2.3 Comparator(s) or control(s)
+### 2.3 Comparator(s) or control(s) {#prospero-comparator}
 
 **Question 2.3**, three radio buttons, a PICO tag (Abstinence) and two boxes.
 
@@ -354,7 +330,7 @@ results has caught us changing the comparator after the fact.
 
 :::
 
-### 2.4 Study design
+### 2.4 Study design {#prospero-design}
 
 **Question 2.4**, a checkbox for randomised and non-randomised studies, then an
 inclusion box (250 words) and an exclusion box (150 words).
@@ -363,6 +339,17 @@ The field guide gives one instruction that saves trouble later: never write
 "observational studies" as a design. Name them. The designs named here also
 decide which risk of bias tools the review needs, as we will see in the last
 block.
+
+::: {.callout-important}
+**The three-level rule is a pooling rule, not an eligibility criterion**
+
+It is tempting to write Chapter 2's viability rule into 2.4, so that a study
+reporting two exposure levels is simply ineligible. The rule belongs in **[9.1
+Strategy for data synthesis](#prospero-synthesis)**, where it decides which analysis a study enters
+rather than whether the study exists. Some protocols list it under eligibility
+instead [@garcia2023]. Either way, say what happens to studies with fewer
+levels.
+:::
 
 ::: {.pform}
 [PROSPERO · draft answer]{.pf-head}
@@ -381,31 +368,11 @@ block.
 
 :::
 
-::: {.pkey}
+1. **Designs named one by one.**
+2. **Designs excluded.** Each one named, so nobody has to guess what "observational" meant.
 
-::: {.k-item .c1}
-[1]{.dot} **Designs named one by one.**
-:::
 
-::: {.k-item .c2}
-[2]{.dot} **Designs excluded.** Each one named, so nobody has to guess what
-"observational" meant.
-:::
-
-:::
-
-::: {.callout-important}
-**The three-level rule is a pooling rule, not an eligibility criterion**
-
-It is tempting to write Chapter 2's viability rule into 2.4, so that a study
-reporting two exposure levels is simply ineligible. The rule belongs in **9.1
-Strategy for data synthesis**, where it decides which analysis a study enters
-rather than whether the study exists. Some protocols list it under eligibility
-instead [@garcia2023]. Either way, say what happens to studies with fewer
-levels.
-:::
-
-### 8.1 Main outcomes
+### 8.1 Main outcomes {#prospero-outcomes}
 
 **Question 8.1**, 5 to 250 words, required.
 
@@ -423,29 +390,12 @@ agree with 9.1.
 
 :::
 
-::: {.pkey}
+1. **Primary outcome.** Named now, before we discover which outcome has the most interesting shape.
+2. **How it is measured.**
+3. **Timepoint.** One per study, chosen by a rule rather than by the result.
+4. **Effect measure.** Each level of intake against the study's reference, which is what the model pools.
 
-::: {.k-item .c1}
-[1]{.dot} **Primary outcome.** Named now, before we discover which outcome has the
-most interesting shape.
-:::
-
-::: {.k-item .c2}
-[2]{.dot} **How it is measured.**
-:::
-
-::: {.k-item .c3}
-[3]{.dot} **Timepoint.** One per study, chosen by a rule rather than by the result.
-:::
-
-::: {.k-item .c4}
-[4]{.dot} **Effect measure.** Each level of intake against the study's reference,
-which is what the model pools.
-:::
-
-:::
-
-### 9.1 Strategy for data synthesis
+### 9.1 Strategy for data synthesis {#prospero-synthesis}
 
 **Question 9.1**, 30 to 500 words, required, after a radio asking whether
 formal synthesis is planned.
@@ -458,10 +408,16 @@ assessed with $I^2$" describes no review in particular, and a record carrying it
 gets flagged as a template.
 
 ::: {.pform}
-[PROSPERO · draft answer]{.pf-head}
+[9.1 draft answer · Part 1 of 2]{.pf-head}
 
 ::: {.pf-box}
-[Within-study covariances will be reconstructed by the method of Greenland and Longnecker, using the approximation appropriate to each study's design. [1]{.tag}]{.hl .c1} [Studies will be pooled by two-stage random-effects meta-analysis with restricted maximum likelihood. Studies reporting fewer than three exposure levels cannot enter the two-stage spline; they will be named, and if many studies report fewer than three doses, the models will be refitted with a one-stage model that includes every study, as a sensitivity analysis. [2]{.tag}]{.hl .c2} [A model comparison is planned. The restricted cubic spline with three knots at the 10th, 50th and 90th percentiles of the pooled intake distribution will be the main analysis, and the comparison will include at least the spline and the linear model. Departure from linearity will be tested with the Wald test on the non-linear coefficients, the models will be compared by AIC, and their fit will be checked with the deviance test and adjusted R-squared. If other knot placements change the shape, this will be reported as a knot sensitivity. Residual plots will show the fit of each model across the range of doses. [3]{.tag}]{.hl .c3} [The pooled curve will be shown with its 95% confidence band and read only within the range of intake observed in the included studies. [4]{.tag}]{.hl .c4}
+[Within-study covariances will be reconstructed by the method of Greenland and Longnecker, using the approximation appropriate to each study's design. [1]{.tag}]{.hl .c1}
+
+[Studies will be pooled by two-stage random-effects meta-analysis with restricted maximum likelihood. Studies reporting fewer than three exposure levels cannot enter the two-stage spline; they will be named, and if many studies report fewer than three doses, the models will be refitted with a one-stage model that includes every study, as a sensitivity analysis. [2]{.tag}]{.hl .c2}
+
+[A model comparison is planned. The restricted cubic spline with three knots at the 10th, 50th and 90th percentiles of the pooled intake distribution will be the main analysis, and the comparison will include at least the spline and the linear model. Departure from linearity will be tested with the Wald test on the non-linear coefficients, the models will be compared by AIC, and their fit will be checked with the deviance test and adjusted R-squared. If other knot placements change the shape, this will be reported as a knot sensitivity. Residual plots will show the fit of each model across the range of doses. [3]{.tag}]{.hl .c3}
+
+[The pooled curve will be shown with its 95% confidence band and read only within the range of intake observed in the included studies. [4]{.tag}]{.hl .c4}
 :::
 
 :::
@@ -501,11 +457,6 @@ the Wald test for departure from linearity, AIC between shapes, and the
 deviance test with the adjusted $R^2$ for fit [@discacciati2017]. If the shape we report depends on which
 placement we chose, the conclusion is that the shape is not established,
 and the protocol commits us to saying so.
-
-::: {.callout-note}
-A saturating model (Emax) or a log-linear model can join the comparison
-when the PICO expects a ceiling effect or an exponential relation.
-:::
 :::
 
 ::: {.k-item .c4}
@@ -516,16 +467,27 @@ belongs in the analysis plan, not in a tactful discussion paragraph later.
 
 :::
 
-### 9.1 Strategy for data synthesis (continued)
+::: {.callout-note}
+A saturating model (Emax) or a log-linear model can join the comparison
+when the PICO expects a ceiling effect or an exponential relation.
+:::
 
 The second half of the box covers what happens to the studies the model cannot
 take, and how far we trust the curve.
 
 ::: {.pform}
-[PROSPERO · draft answer]{.pf-head}
+[9.1 draft answer · Part 2 of 2]{.pf-head}
 
 ::: {.pf-box}
-[Studies with two exposure levels will enter the one-stage sensitivity analysis; effects without counts will enter with their confidence intervals. [1]{.tag}]{.hl .c1} [Heterogeneity will be reported with the Q test and the I² statistic, and shown by plotting the study-specific curves of the two-stage analysis. [2]{.tag}]{.hl .c2} [Egger's regression will be used if at least ten studies enter the model; with fewer, the funnel plot will be inspected and no test claimed. [3]{.tag}]{.hl .c3} [Each study will be omitted in turn, and any study whose omission moves the pooled curve will be named. [4]{.tag}]{.hl .c4} [Subgroup analyses by study design are planned, with a test for subgroup interaction from a meta-regression; with fewer than ten studies per characteristic, a non-significant test will not be read as agreement. Analyses will be run in R with easyDR and dosresmeta. [5]{.tag}]{.hl .c5}
+[Studies with two exposure levels will enter the one-stage sensitivity analysis; effects without counts will enter with their confidence intervals. [1]{.tag}]{.hl .c1}
+
+[Heterogeneity will be reported with the Q test and the I² statistic, and shown by plotting the study-specific curves of the two-stage analysis. [2]{.tag}]{.hl .c2}
+
+[Egger's regression will be used if at least ten studies enter the model; with fewer, the funnel plot will be inspected and no test claimed. [3]{.tag}]{.hl .c3}
+
+[Each study will be omitted in turn, and any study whose omission moves the pooled curve will be named. [4]{.tag}]{.hl .c4}
+
+[Subgroup analyses by study design are planned, with a test for subgroup interaction from a meta-regression; with fewer than ten studies per characteristic, a non-significant test will not be read as agreement. Analyses will be run in R with easyDR and dosresmeta. [5]{.tag}]{.hl .c5}
 :::
 
 :::
@@ -580,13 +542,13 @@ depends on how it was conducted, not on what we intend to do with it
 afterwards. **The tool follows the design of the study being rated**, as the
 MAA course teaches.
 
-| Design | Tool | Where |
-|:---|:---|:---|
-| Randomised trial | RoB 2 | [riskofbias.info/welcome/rob-2-0-tool](https://www.riskofbias.info/welcome/rob-2-0-tool) |
-| Non-randomised study of an intervention | ROBINS-I | [riskofbias.info/welcome/robins-i-v2](https://www.riskofbias.info/welcome/robins-i-v2) |
-| Cohort study of an exposure | ROBINS-E | [riskofbias.info/welcome/robins-e-tool](https://www.riskofbias.info/welcome/robins-e-tool) |
-| Single-arm study or case series | JBI Checklist for Case Series | [jbi.global/critical-appraisal-tools](https://jbi.global/critical-appraisal-tools) |
-| Case-control study | JBI Checklist for Case Control Studies | [jbi.global/critical-appraisal-tools](https://jbi.global/critical-appraisal-tools) |
+| Design | Tool |
+|:---|:---|
+| Randomised trial | [RoB 2](https://www.riskofbias.info/welcome/rob-2-0-tool) |
+| Non-randomised study of an intervention | [ROBINS-I](https://www.riskofbias.info/welcome/robins-i-v2) |
+| Cohort study of an exposure | [ROBINS-E](https://www.riskofbias.info/welcome/robins-e-tool) |
+| Single-arm study or case series | [JBI Checklist for Case Series](https://jbi.global/critical-appraisal-tools) |
+| Case-control study | [JBI Checklist for Case Control Studies](https://jbi.global/critical-appraisal-tools) |
 
 : The risk of bias tool follows the design of the study being rated. {#tbl-rob}
 
@@ -615,6 +577,15 @@ PROSPERO also asks how the rating will be done, and the answer is the ordinary
 one: independently by two reviewers, disagreements resolved by discussion and
 by a third reviewer where needed.
 
+::: {.pform}
+[PROSPERO · draft answer · risk of bias]{.pf-head}
+
+::: {.pf-box}
+Cohort studies of an exposure will be assessed with ROBINS-E, and case-control studies with the JBI Checklist for Case Control Studies. Randomised trials, if any are included, will be assessed with RoB 2. Two reviewers will rate each study independently, with disagreements resolved by discussion and by a third reviewer where needed. Ratings from different tools will be reported separately and will not be combined into one count.
+:::
+
+:::
+
 #### The domain that matters most here
 
 Among the domains any of these tools asks about, one carries more weight in a
@@ -628,36 +599,6 @@ which flattens the trend toward the null. A review built on studies that
 measured intake with a single food-frequency questionnaire will tend to find a
 shallower curve than the truth, and a shallow curve is easy to read as
 reassuring.
-
-::: {.callout-note appearance="simple"}
-**Reporting it: the risk of bias field**
-
-> *Cohort studies of an exposure will be assessed with ROBINS-E, and
-> case-control studies with the JBI Checklist for Case Control Studies.
-> Randomised trials, if any are included, will be assessed with RoB 2. Two
-> reviewers will rate each study independently, with disagreements resolved by
-> discussion and by a third reviewer where needed. Ratings from different tools
-> will be reported separately and will not be combined into one count.*
-:::
-
-::: {.callout-note appearance="simple"}
-**Test your knowledge!**
-
-1. A team has completed its search, screened titles and abstracts, and agreed a
-   final list of 14 included studies. They have not opened a spreadsheet. Is it
-   too late to register on PROSPERO, and why?
-2. A cohort reports alcohol intake as 0, 1 to 14, 15 to 29, and 30 or more
-   grams per day. Which numbered PROSPERO question settles the dose of each
-   category, and what dose does the open highest category get under this
-   chapter's rule?
-3. A team writes "studies must report at least three exposure categories" into
-   2.4 Study design. Where does the requirement belong, and what happens there
-   to a study with two levels?
-4. A review includes four randomised dose-finding trials and seven cohorts.
-   Which tools does the record name, and how are their ratings reported?
-
-Answers to these questions are listed in Appendix A.
-:::
 
 ## Summary
 
@@ -687,5 +628,22 @@ Answers to these questions are listed in Appendix A.
 
 - Exposure measurement is the domain that matters most here, because error in
   the dose flattens the curve toward the null.
+
+### Test your knowledge!
+
+1. A team has completed its search, screened titles and abstracts, and agreed a
+   final list of 14 included studies. They have not opened a spreadsheet. Is it
+   too late to register on PROSPERO, and why?
+2. A cohort reports alcohol intake as 0, 1 to 14, 15 to 29, and 30 or more
+   grams per day. Which numbered PROSPERO question settles the dose of each
+   category, and what dose does the open highest category get under this
+   chapter's rule?
+3. A team writes "studies must report at least three exposure categories" into
+   2.4 Study design. Where does the requirement belong, and what happens there
+   to a study with two levels?
+4. A review includes four randomised dose-finding trials and seven cohorts.
+   Which tools does the record name, and how are their ratings reported?
+
+Answers to these questions are listed in Appendix A.
 
 {{< include _cta.qmd >}}
