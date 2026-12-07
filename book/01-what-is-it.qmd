@@ -12,6 +12,15 @@ knitr::opts_chunk$set(collapse = FALSE, comment = "", fig.align = "center")
 # this font size. R gets a little less, and wraps its own columns, which keeps
 # them aligned. Never let CSS wrap this text: alignment is the information.
 options(width = 66)
+
+# The book workbook, read the way Chapter 4 reads it, with the path fixed so
+# the book renders without a file picker.
+myfile      <- "data/easydr-data.xlsx"
+sheet_names <- readxl::excel_sheets(myfile)
+ma <- lapply(sheet_names, function(x) {
+  as.data.frame(readxl::read_excel(myfile, sheet = x))
+})
+names(ma) <- sheet_names
 ```
 
 A dose-response meta-analysis pools studies to estimate how an outcome changes
@@ -43,16 +52,18 @@ use them throughout the book.
 
 Let us see the three on a real curve. @crippa2016 used five trials of
 aripiprazole, each reporting the mean change in a symptom score at several
-doses against its own placebo group. The same trials ship with **{easyDR}** as
-`aripiprazole`, so we can fit the curve ourselves.
+doses against its own placebo group. Every data set in this book lives in one
+Excel workbook, one sheet per analysis, and Chapter 4 shows how to read it into
+R as a list called `ma`. The trials are its `Crippa_2016_aripiprazole` sheet,
+so we can fit the curve ourselves.
 
 ::: {.callout-note}
 **The aripiprazole data**
 
-`aripiprazole` holds 18 rows from five trials: one row per dose group, with
-the dose in milligrams per day, the mean change in the symptom score, its
-standard deviation and the group size. It is derived from the `ari` data set
-of **{dosresmeta}**, with the values unchanged.
+`Crippa_2016_aripiprazole` holds 18 rows from five trials: one row per dose
+group, with the dose in milligrams per day, the mean change in the symptom
+score, its standard deviation and the group size. It is the `ari` data set of
+**{dosresmeta}**, with the values unchanged.
 :::
 
 ```{r}
@@ -60,11 +71,13 @@ of **{dosresmeta}**, with the values unchanged.
 #| fig-cap: "Aripiprazole and the mean difference in symptom change, fitted with a restricted cubic spline. The reference dose sits at 0 mg/day with a mean difference of 0, the solid line is the pooled curve, the shaded band is its 95% confidence interval, and the points are the trial estimates, sized by their precision."
 #| fig-width: 7
 #| fig-height: 4.4
-library(easyDR)
-data(aripiprazole)
-easydr.object.ari <- easydr(aripiprazole, sm = "MD", shape = "rcs",
+easydr.object.ari <- easydr(data      = ma$Crippa_2016_aripiprazole,
+                            sm        = "MD",
+                            shape     = "rcs",
                             dose.unit = "mg/day")
-easydr_curve(easydr.object.ari, xmax = TRUE)
+
+easydr_curve(easydr.object.ari,
+             xmax = TRUE)
 ```
 
 There are four things to read on this plot, and every dose-response curve in
@@ -109,8 +122,8 @@ not-mattering region, which describes neither.
 **What dose would we actually recommend?** This is the question clinicians and
 guideline committees ask, and it is unanswerable without a curve.
 
-For the rest of this chapter we will work with one binary table, `alcohol_cvd`,
-which also ships with **{easyDR}**.
+For the rest of this chapter we will work with one binary table, the
+`alcohol_cvd` sheet, which is also the `alcohol_cvd` data set of **{easyDR}**.
 
 ::: {.callout-note}
 **The alcohol data**
@@ -122,9 +135,11 @@ each category.
 :::
 
 ```{r}
-data(alcohol_cvd)
-summary(alcohol_cvd)
+#| eval: false
+View(ma$alcohol_cvd)
 ```
+
+![`View(ma$alcohol_cvd)` in RStudio.](images/view-alcohol-cvd.png){#fig-view-alcohol}
 
 We see twenty-five rows, a dose running from 0 to 77.2 grams per day, the
 effect `TE` with its limits, the cases and totals behind each category, and the
@@ -136,8 +151,11 @@ question with a shape in it.
 #| fig-cap: "Alcohol intake and cardiovascular disease, fitted with a restricted cubic spline. Where the band crosses the null is a threshold question, and where the curve turns is a ceiling question. Neither is visible in a pooled estimate."
 #| fig-width: 7
 #| fig-height: 4.4
-easydr.object.rcs <- easydr(alcohol_cvd, sm = "OR", shape = "rcs",
+easydr.object.rcs <- easydr(data      = ma$alcohol_cvd,
+                            sm        = "OR",
+                            shape     = "rcs",
                             dose.unit = "g/day")
+
 easydr_curve(easydr.object.rcs)
 ```
 
@@ -177,8 +195,12 @@ The straight line is the simplest member.
 #| fig-cap: "A straight line in dose. One slope describes the whole range, which is the strongest assumption we can make and the easiest to report."
 #| fig-width: 7
 #| fig-height: 4.4
-easydr_curve(easydr(alcohol_cvd, sm = "OR", shape = "linear",
-                    dose.unit = "g/day"))
+easydr.object.linear <- easydr(data      = ma$alcohol_cvd,
+                               sm        = "OR",
+                               shape     = "linear",
+                               dose.unit = "g/day")
+
+easydr_curve(easydr.object.linear)
 ```
 
 A **quadratic** adds a squared term, which lets the curve bend once and so turn.
@@ -188,8 +210,12 @@ A **quadratic** adds a squared term, which lets the curve bend once and so turn.
 #| fig-cap: "A quadratic in dose. The extra term buys one bend, and the band widens to pay for it."
 #| fig-width: 7
 #| fig-height: 4.4
-easydr_curve(easydr(alcohol_cvd, sm = "OR", shape = "quadratic",
-                    dose.unit = "g/day"))
+easydr.object.quadratic <- easydr(data      = ma$alcohol_cvd,
+                                  sm        = "OR",
+                                  shape     = "quadratic",
+                                  dose.unit = "g/day")
+
+easydr_curve(easydr.object.quadratic)
 ```
 
 A **cubic** adds a third term, which lets the curve bend twice.
@@ -199,8 +225,12 @@ A **cubic** adds a third term, which lets the curve bend twice.
 #| fig-cap: "A cubic in dose. Two bends, and a wider band again."
 #| fig-width: 7
 #| fig-height: 4.4
-easydr_curve(easydr(alcohol_cvd, sm = "OR", shape = "cubic",
-                    dose.unit = "g/day"))
+easydr.object.cubic <- easydr(data      = ma$alcohol_cvd,
+                              sm        = "OR",
+                              shape     = "cubic",
+                              dose.unit = "g/day")
+
+easydr_curve(easydr.object.cubic)
 ```
 
 What the three share is that one formula is responsible for the entire dose
@@ -230,13 +260,26 @@ is that it has more parameters, so its band is wider, and that the knots shape
 it. This is why we also try other knot placements, which Chapter 4 does.
 
 Now the uncomfortable part. Every curve above was fitted to the same
-twenty-five rows, and the package will tell us what each one found:
+twenty-five rows, and the package names the shape each one found:
 
-```{r}
-shapes <- c("linear", "quadratic", "cubic", "rcs")
-vapply(shapes, function(s)
-  easydr(alcohol_cvd, sm = "OR", shape = s)$curve_label, character(1))
-```
+::: {.shape-cards}
+::: {.sc}
+[Linear]{.sc-model}
+[monotonic decreasing]{.sc-label}
+:::
+::: {.sc}
+[Quadratic]{.sc-model}
+[monotonic increasing]{.sc-label}
+:::
+::: {.sc}
+[Cubic]{.sc-model}
+[bell-shaped]{.sc-label}
+:::
+::: {.sc}
+[Restricted cubic spline]{.sc-model}
+[U-shaped]{.sc-label}
+:::
+:::
 
 Four models, one table, four different stories. This is the most important
 thing in the chapter, and it arrives early on purpose. **The shape is not
@@ -254,33 +297,21 @@ meta-analysis, meta-regression and subgroup analysis. Let us run each one on
 `alcohol_cvd` and see what it misses.
 
 All three start from the same move. A standard meta-analysis takes one
-comparison per row, so we line each exposed category up with its study's
-reference arm. The table already carries the cases and the totals for every
-arm, so we do not have to transform anything by hand.
+comparison per row, so each exposed category sits on one row with its study's
+reference arm beside it. That layout is done in Excel, not in R: the
+`alcohol_cvd_pairwise` sheet copies each study's reference cases and total into
+`event.c` and `n.c`, and adds the intake `band` each category falls in.
 
 ```{r}
-library(meta)
-
-reference <- alcohol_cvd[alcohol_cvd$ref, c("studlab", "event.e", "n.e")]
-names(reference) <- c("studlab", "event.c", "n.c")
-
-comparisons <- merge(alcohol_cvd[!alcohol_cvd$ref, ], reference,
-                     by = "studlab")
-
-comparisons$band <- cut(
-  comparisons$dose,
-  breaks = c(0, 15, 30, Inf),
-  labels = c("Up to 15 g/day", "15 to 30 g/day", "Over 30 g/day")
-)
+#| eval: false
+View(ma$alcohol_cvd_pairwise)
 ```
 
-Each row is now one intake category against the people who drank nothing in
-the same study. Let us look at one study before pooling anything.
+![`View(ma$alcohol_cvd_pairwise)` in RStudio. The first four rows are Bianchi.](images/view-alcohol-pairwise.png){#fig-view-pairwise}
 
-```{r}
-subset(comparisons, studlab == "Bianchi",
-       select = c(dose, event.e, n.e, event.c, n.c))
-```
+Each row is one intake category against the people who drank nothing in the
+same study. Before pooling anything, look at the first four rows, which are
+all Bianchi.
 
 ::: {.callout-important}
 **The unit of analysis error**
@@ -305,22 +336,23 @@ bands, and fit the dose-response model to the same table. Both objects are used
 in the sections below.
 
 ```{r}
-m <- metabin(
-  event.e = event.e,
-  n.e = n.e,
-  event.c = event.c,
-  n.c = n.c,
-  studlab = paste0(studlab, ", ", round(dose, 1), " g/day"),
-  data = comparisons,
-  sm = "OR",
-  subgroup = comparisons$band,
-  print.subgroup.name = FALSE,
-  test.subgroup = TRUE,
-  common = FALSE,
-  random = TRUE
-)
+library(meta)
 
-easydr.object <- easydr(alcohol_cvd, sm = "OR", shape = "linear",
+m <- metabin(event.e             = event.e,
+             n.e                 = n.e,
+             event.c             = event.c,
+             n.c                 = n.c,
+             studlab             = studlab,
+             data                = ma$alcohol_cvd_pairwise,
+             sm                  = "OR",
+             subgroup            = band,
+             print.subgroup.name = FALSE,
+             common              = FALSE,
+             random              = TRUE)
+
+easydr.object <- easydr(data      = ma$alcohol_cvd,
+                        sm        = "OR",
+                        shape     = "linear",
                         dose.unit = "g/day")
 ```
 
@@ -331,38 +363,25 @@ treating each dose as a separate node. Each dose becomes its own arm, so we see
 which doses differ, but never the shape of the curve.
 
 Let us build that network from our own table. Each intake band becomes a
-treatment node, non-drinking becomes the reference node, and **{netmeta}**
-assembles the comparisons.
+treatment node and non-drinking the reference node. The `alcohol_cvd_network`
+sheet carries one row per study and node, with the node written in a `node`
+column; where a study reports two categories inside one band, the sheet keeps
+the first, because **{netmeta}** needs each node once per study.
 
 ```{r}
 library(netmeta)
 
-nodes <- alcohol_cvd
-nodes$node <- cut(
-  nodes$dose,
-  breaks = c(-Inf, 0, 15, 30, Inf),
-  labels = c("None", "1-15 g/day", "15-30 g/day", ">30 g/day")
-)
+pairs <- pairwise(treat   = node,
+                  event   = event,
+                  n       = n,
+                  studlab = studlab,
+                  data    = ma$alcohol_cvd_network,
+                  sm      = "OR")
 
-# netmeta needs each node once per study, so where a study reports two
-# categories inside one band we keep the first.
-nodes <- nodes[!duplicated(nodes[c("studlab", "node")]), ]
-
-pairs <- pairwise(
-  treat = node,
-  event = event.e,
-  n = n.e,
-  studlab = studlab,
-  data = nodes,
-  sm = "OR"
-)
-
-net <- netmeta(
-  pairs,
-  common = FALSE,
-  random = TRUE,
-  reference.group = "None"
-)
+net <- netmeta(pairs,
+               common          = FALSE,
+               random          = TRUE,
+               reference.group = "None")
 ```
 
 Node splitting is the check that makes a network trustworthy. For every
@@ -374,29 +393,20 @@ through the rest of the network, and asks whether the two agree.
 #| fig-cap: "Node splitting: direct and indirect evidence for every comparison in the network, with the network estimate combining them."
 #| fig-width: 9
 #| fig-height: 8.5
-forest(netsplit(net), show = "all")
+forest(netsplit(net),
+       show = "all")
 ```
 
 Notice what the whole apparatus is about. Every row asks whether two routes to
 the same comparison agree, and no row asks what happens *between* the doses.
 
-The other thing a network offers is a ranking. SUCRA summarises, for each
-node, how high it tends to rank across the distribution of possible orderings.
+The other thing a network offers is a ranking. The P-score, the frequentist
+twin of SUCRA, summarises for each node how high it tends to rank across the
+possible orderings, from 0 to 1.
 
 ```{r}
-#| label: fig-sucra
-#| fig-cap: "SUCRA for the four intake nodes. Higher means the node ranks better more often."
-#| fig-width: 6.5
-#| fig-height: 4
-sucra <- netrank(net, small.values = "desirable")$ranking.random
-
-barplot(
-  sort(sucra),
-  col = "#277db0",
-  ylim = c(0, 1),
-  ylab = "SUCRA",
-  las = 1
-)
+netrank(net,
+        small.values = "desirable")
 ```
 
 We see the problem plainly. The ordering of the doses has been discarded, so
@@ -408,8 +418,12 @@ interpolate to an intake nobody reported, and it cannot describe a shape. Our
 dose-response model can do the first without being asked twice:
 
 ```{r}
-easydr.object.at25 <- easydr(alcohol_cvd, sm = "OR", shape = "linear",
-                             dose.unit = "g/day", at = c(10, 25, 50))
+easydr.object.at25 <- easydr(data      = ma$alcohol_cvd,
+                             sm        = "OR",
+                             shape     = "linear",
+                             dose.unit = "g/day",
+                             at        = c(10, 25, 50))
+
 easydr.object.at25$predicted
 ```
 
@@ -438,14 +452,9 @@ Let us run it on the same comparisons, with `meta::metareg()`.
 #| fig-height: 4.6
 mreg <- metareg(m, ~ dose)
 
-bubble(
-  mreg,
-  studlab = FALSE,
-  xlab = "Alcohol, g/day",
-  col = "#277db0",
-  col.line = "#1F2A44",
-  lwd = 2
-)
+bubble(mreg,
+       studlab = FALSE,
+       xlab    = "Alcohol, g/day")
 ```
 
 The fitted object carries everything we need, so let us simply print it.
@@ -475,7 +484,7 @@ null as evidence of no dose effect would be a mistake.
 Now the dose-response model on the identical rows:
 
 ```{r}
-c(slope = easydr.object$slope$estimate, levels = nrow(alcohol_cvd))
+easydr.object
 ```
 
 The dose-response model used the within-study comparisons rather than treating
@@ -494,16 +503,10 @@ intake band.
 #| fig-cap: "A conventional meta-analysis of the same table, drawn with `meta::forest()` on counts. Every reported category is compared against its study's non-drinking arm, grouped into three intake bands, with a subgroup diamond for each band and a test for subgroup differences at the foot."
 #| fig-width: 10
 #| fig-height: 7
-forest(
-  m,
-  col.square = "#277db0",
-  col.diamond = "#1F2A44",
-  print.subgroup.labels = TRUE,
-  subgroup.hetstat = FALSE,
-  xlab = "Odds ratio",
-  smlab = "",
-  digits = 2
-)
+forest(m,
+       subgroup.hetstat = FALSE,
+       xlab             = "Odds ratio",
+       smlab            = "")
 ```
 
 We see a diamond for each intake band, and one diamond at the foot for
@@ -540,8 +543,9 @@ levels behind it and the range those levels span.
 ```{r}
 #| label: fig-forest-trend
 #| fig-cap: "One row per study, each row a dose-response trend rather than a contrast. The dose levels and dose range columns are what tell us whether a study could carry a trend at all."
-#| fig-width: 10
-#| fig-height: 5
+#| fig-width: 9.3
+#| fig-height: 4.0
+#| out-width: 100%
 easydr_forest(easydr.object)
 ```
 
@@ -640,7 +644,7 @@ model.
 
 1. Name the four parts of a dose-response curve, as read on
    @fig-what-is-curve.
-2. The SUCRA ranking in @fig-sucra discarded the ordering of the doses. What
+2. The P-score ranking of the network discarded the ordering of the doses. What
    can a dose-response model do that the ranking cannot?
 3. Four models fitted to one table reported four different shapes. What does
    that tell us about where the shape comes from?

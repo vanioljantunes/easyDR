@@ -48,14 +48,10 @@ dr_subgroup_fits <- function(object, var) {
     value <- unname(codes[tolower(trimws(value))])
     if (!is.null(lv)) lv <- unname(codes[tolower(trimws(lv))])
   }
-  # A factor sets the order the levels are drawn in, as a published figure
-  # may list them; anything else is sorted in the C locale, so the order
-  # does not change between machines (audit F17).
-  levels_in_order <- if (!is.null(lv)) {
-    intersect(lv, value)
-  } else {
-    sort(unique(value), method = "radix")
-  }
+  # A factor sets the order the levels are drawn in; anything else follows
+  # the order of the sheet, so the analyst orders the levels in Excel rather
+  # than in code. Neither depends on the locale (audit F17).
+  levels_in_order <- if (!is.null(lv)) intersect(lv, value) else unique(value)
 
   fits <- vector("list", length(levels_in_order))
   names(fits) <- levels_in_order

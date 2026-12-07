@@ -400,14 +400,14 @@ test_that("F16: a second effect of 1 with limits does not take the reference", {
 
 # --- F17: subgroup order is locale independent -------------------------------
 
-test_that("F17: subgroup levels are ordered in the C locale", {
+test_that("F17: subgroup levels follow the order of the data", {
   d <- alcohol_cvd
   lv <- c(Bianchi = "b", Bobak = "A", `Malarcher-wine` = "a",
           `Malarcher-beer` = "b", `Vliegenthart-wine` = "A",
           `Vliegenthart-beer` = "a")
   d$grp <- unname(lv[d$studlab])
   f <- suppressWarnings(easydr(d, sm = "RR", shape = "linear", subgroup = "grp"))
-  expect_identical(f$subgroup$levels, c("A", "a", "b"))
+  expect_identical(f$subgroup$levels, c("b", "A", "a"))
 })
 
 # --- F18: covariance names match the outcome ---------------------------------

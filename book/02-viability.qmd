@@ -87,19 +87,26 @@ population, against the same outcome. This is a MetaHub rule of thumb, not a
 statistical minimum. Below three, the between-study variance can hardly be
 estimated, and the pooled curve becomes an expensive way of drawing one study.
 
-Let us count the studies, and the rows each one contributes.
+Let us open each sheet and count the studies, and the rows each one
+contributes.
 
 ```{r}
-table(ma$Crippa_2016_aripiprazole$studlab)
+#| eval: false
+View(ma$Crippa_2016_aripiprazole)
 ```
+
+![`View(ma$Crippa_2016_aripiprazole)` in RStudio.](images/view-aripiprazole.png){#fig-view-aripiprazole}
 
 Five trials, each named by its first author and year. The binary example:
 
 ```{r}
-table(ma$Larsson_2011$studlab)
+#| eval: false
+View(ma$Larsson_2011)
 ```
 
-Sixteen labels, and this is the first place where judgement is needed rather
+![`View(ma$Larsson_2011)` in RStudio, the first cohorts of 68 rows.](images/view-larsson.png){#fig-view-larsson}
+
+Sixteen study labels down the `studlab` column, and this is the first place where judgement is needed rather
 than arithmetic. Larsson 2008 appears three times, and Sugiyama, Leurs and
 Mineharu twice each, with a letter after the year. Those are not sixteen
 independent papers. They are fewer papers, some of which report separate
@@ -140,7 +147,7 @@ cohort may start at zero cups and another at one, and each is expressed
 against its own lowest level. A shared reference, such as placebo or zero
 intake, is still better, because every study then starts from the same point.
 
-The tables we just printed count the levels: every aripiprazole trial reports
+The two sheets we just opened count the levels: every aripiprazole trial reports
 three or four dose arms, and every coffee cohort reports between three and six
 intake categories. Both examples pass, which is not the usual experience. In
 most searches this is the step that removes half the hits.
@@ -151,14 +158,8 @@ Every study needs one level that the others are expressed against, and as we
 saw in Step 2 it can be the study's own lowest dose.
 
 In the workbook the reference row is the one with `TE` = 1 and empty limits,
-and **{easyDR}** finds it on its own. Let us check that each coffee cohort has
-exactly one:
-
-```{r}
-with(ma$Larsson_2011, tapply(TE == 1 & is.na(lower), studlab, sum))
-```
-
-One apiece. A continuous sheet carries no `TE`, so **{easyDR}** takes each
+and **{easyDR}** finds it on its own. In the `Larsson_2011` sheet every coffee
+cohort opens with exactly one such row. A continuous sheet carries no `TE`, so **{easyDR}** takes each
 study's lowest dose as its reference, which here is the placebo arm at
 0 mg/day. When studies disagree about what the reference should be, and they
 usually do, the estimates have to be re-expressed against a common reference
@@ -225,6 +226,7 @@ easydr.object.cont <- easydr(data      = ma$Crippa_2016_aripiprazole,
                              sm        = "MD",
                              shape     = "linear",
                              dose.unit = "mg/day")
+
 easydr.object.cont
 ```
 
@@ -237,6 +239,7 @@ easydr.object.bin <- easydr(data      = ma$Larsson_2011,
                             sm        = "RR",
                             shape     = "linear",
                             dose.unit = "cups/day")
+
 easydr.object.bin
 ```
 
@@ -284,16 +287,8 @@ for aggregated data; 10.1177/0962280218773122
 
 Let us see what this rule does to a sheet. The workbook carries a second
 version of the coffee data, `Larsson_2011_2levels`, in which some cohorts
-report only two categories:
-
-```{r}
-levels.per.study <- table(ma$Larsson_2011_2levels$studlab)
-levels.per.study[levels.per.study < 3]
-sum(levels.per.study >= 3)
-```
-
-We see that three contrasts (Silletta 2007 and both Sugiyama 2010 groups)
-report two levels. They are left out of the two-stage model and kept in the
+report only two categories. In it, three contrasts (Silletta 2007 and both
+Sugiyama 2010 groups) report two levels. They are left out of the two-stage model and kept in the
 one-stage sensitivity analysis, and thirteen contrasts count towards
 viability.
 
@@ -334,13 +329,8 @@ aripiprazole meta-analysis we already met in Chapter 1.
 : The practical example of this chapter. {#tbl-examples}
 
 The extraction table is one row per dose arm, five trials and eighteen rows,
-with the placebo arm first in every trial as its reference:
-
-```{r}
-ma$Crippa_2016_aripiprazole
-```
-
-We see three trials with four arms and two with three, so every trial clears
+with the placebo arm first in every trial as its reference, as we saw in
+@fig-view-aripiprazole. We see three trials with four arms and two with three, so every trial clears
 Step 2. This is the table behind the curve the paper reports.
 
 ![Crippa and Orsini, 2016, Figure 2. Restricted cubic spline, knots at 0, 10 and 30 mg/day (the 10th, 50th and 90th percentiles of the doses). Crippa, 2016; Dose-response meta-analysis of differences in means; 10.1186/s12874-016-0189-0.](images/crippa-2016-fig2.png){#fig-crippa-fig2}
@@ -353,8 +343,9 @@ this stage: the forest plot of the levels, and the curve fitted through them.
 ```{r}
 #| label: fig-forest-cont
 #| fig-cap: "Aripiprazole: every dose arm against its trial's placebo arm."
-#| fig-width: 8
-#| fig-height: 4.6
+#| fig-width: 9.3
+#| fig-height: 3.8
+#| out-width: 100%
 easydr_forest(easydr.object.cont)
 ```
 
@@ -379,8 +370,9 @@ The same pair for the coffee and stroke cohorts:
 ```{r}
 #| label: fig-forest-bin
 #| fig-cap: "Coffee and stroke: every category against its cohort's reference."
-#| fig-width: 8
-#| fig-height: 6
+#| fig-width: 9.3
+#| fig-height: 6.6
+#| out-width: 100%
 easydr_forest(easydr.object.bin)
 ```
 

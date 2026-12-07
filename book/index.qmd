@@ -41,7 +41,9 @@ Runnable code appears in blocks you can copy:
 ```{r}
 #| eval: false
 library(easyDR)
-easydr(my_data, sm = "RR", shape = "linear")
+easydr.object <- easydr(data  = ma$my_sheet,
+                        sm    = "RR",
+                        shape = "linear")
 ```
 
 Terms are defined where they first matter rather than in a glossary, because a

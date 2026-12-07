@@ -429,72 +429,48 @@ dose levels" and "no counts per level" are the two a reviewer looks for,
 because together they say whether the viability check of Chapter 2 was
 applied at all.
 
-```{r}
-#| label: fig-prisma
-#| echo: false
-#| fig-cap: "Figure 1: study flow, with exclusion reasons specific to a dose-response review. The counts are illustrative; the structure and the named reasons are the point."
-#| fig-width: 7.5
-#| fig-height: 7.5
-box <- function(x, y, w, h, label, fill = "#EEF3F8") {
-  rect(x - w/2, y - h/2, x + w/2, y + h/2, col = fill, border = "#277db0")
-  text(x, y, label, cex = 0.72)
-}
+::: {#fig-prisma}
+::: {.prisma}
+::: {.pr-row}
+[Records identified<br>Databases (n = 1842), registers (n = 37)]{.pr-box}
+:::
+::: {.pr-row}
+[Records screened<br>(n = 1611)]{.pr-box}
+[Duplicates removed<br>(n = 268)]{.pr-box .pr-out}
+:::
+::: {.pr-row}
+[Full texts assessed<br>(n = 96)]{.pr-box}
+[Excluded on title and abstract<br>(n = 1515)]{.pr-box .pr-out}
+:::
+::: {.pr-row}
+[**Full texts excluded (n = 90)**<br>Fewer than three dose levels (n = 41)<br>No counts per dose level (n = 28)<br>Dose not quantifiable (n = 21)]{.pr-box .pr-reasons}
+:::
+::: {.pr-row .pr-last}
+[Studies in the dose-response model<br>(n = 6)]{.pr-box .pr-final}
+:::
+:::
 
-op <- par(mar = c(0, 0, 0, 0))
-plot(NA, xlim = c(0.3, 9.8), ylim = c(0.55, 9.9),
-     axes = FALSE, xlab = "", ylab = "")
-
-box(3.2, 9.2, 5.4, 1.2, "Records identified\nDatabases (n = 1842), registers (n = 37)")
-box(3.2, 7.4, 5.4, 1.1, "Records screened\n(n = 1611)")
-box(8.0, 7.4, 3.4, 1.1, "Duplicates removed\n(n = 268)", "#F7F2E8")
-box(3.2, 5.6, 5.4, 1.1, "Full texts assessed\n(n = 96)")
-box(8.0, 5.6, 3.4, 1.1, "Excluded on title\nand abstract (n = 1515)", "#F7F2E8")
-box(3.2, 3.4, 5.4, 1.7,
-    paste("Full texts excluded (n = 90)",
-          "Fewer than three dose levels (n = 41)",
-          "No counts per dose level (n = 28)",
-          "Dose not quantifiable (n = 21)", sep = "\n"), "#F7F2E8")
-box(3.2, 1.2, 5.4, 1.1, "Studies in the\ndose-response model (n = 6)")
-
-arrows(3.2, 8.60, 3.2, 7.95, length = 0.08, col = "#277db0")
-arrows(3.2, 6.85, 3.2, 6.15, length = 0.08, col = "#277db0")
-arrows(3.2, 5.05, 3.2, 4.25, length = 0.08, col = "#277db0")
-arrows(3.2, 2.55, 3.2, 1.75, length = 0.08, col = "#277db0")
-arrows(5.9, 7.40, 6.3, 7.40, length = 0.08, col = "#277db0")
-arrows(5.9, 5.60, 6.3, 5.60, length = 0.08, col = "#277db0")
-par(op)
-```
+Figure 1: study flow, with exclusion reasons specific to a dose-response review. The counts are illustrative; the structure and the named reasons are the point.
+:::
 
 Table 1 has one row per study: the design, how many dose categories it
-reported, the range those categories cover, and the people behind them. Let us
-build it from the data of Di Giuseppe and colleagues, which the class workbook
-carries as the `DiGiuseppe_2014` sheet, already in the columns easyDR reads.
+reported, the range those categories cover, and the people behind them. Here
+it is for the data of Di Giuseppe and colleagues, which the class workbook
+carries as the `DiGiuseppe_2014` sheet. The counts are sums over each study's
+rows of the sheet, done in Excel.
 
 ![The first rows of the `DiGiuseppe_2014` sheet.](images/sheet-digiuseppe-head.png){#fig-sheet-digiuseppe}
 
-```{r}
-fish <- ma$DiGiuseppe_2014
-```
+| Study | Design | Levels | Dose range | Cases | N |
+|:---|:---|---:|:---|---:|---:|
+| Linos et al, 1991 | Case-control | 3 | 0.1 to 3.5 | 165 | 301 |
+| Shapiro et al, 1996 | Case-control | 3 | 0.5 to 2.5 | 324 | 1570 |
+| Linos et al, 1999 | Case-control | 4 | 0.7 to 2.3 | 145 | 333 |
+| Benito-Garcia et al, 2007 | Cohort | 5 | 0.5 to 3.1 | 546 | 82063 |
+| Rosell et al, 2009 | Case-control | 3 | 0 to 4 | 1349 | 2862 |
+| Di Giuseppe et al, 2013 | Cohort | 4 | 0.9 to 2 | 205 | 241121 |
 
-```{r}
-#| label: tbl-baseline
-#| tbl-cap: "Table 1: characteristics of the included studies, from the data of Di Giuseppe and colleagues (2014)."
-characteristics <- do.call(rbind, lapply(
-  split(fish, fish$studlab),
-  function(x) data.frame(
-    Study  = x$studlab[1],
-    Design = x$type[1],
-    Levels = nrow(x),
-    `Dose range` = paste0(round(min(x$dose), 1), " to ",
-                          round(max(x$dose), 1)),
-    Cases  = sum(x$event),
-    N      = sum(x$n),
-    check.names = FALSE
-  )
-))
-
-knitr::kable(characteristics, row.names = FALSE)
-```
+: Table 1: characteristics of the included studies, from the data of Di Giuseppe and colleagues (2014). {#tbl-baseline}
 
 We see the column that makes this a dose-response Table 1: the number of
 levels and the range each study contributed. A reader judges the evidence
@@ -512,10 +488,7 @@ from the class workbook.
 #| fig-cap: "Figure 2: five candidate shapes for coffee and stroke, 16 cohorts, relative risk."
 #| fig-width: 9
 #| fig-height: 8
-larsson <- as.data.frame(readxl::read_excel("data/easydr-data.xlsx",
-                                            sheet = "Larsson_2011"))
-
-easydr.object <- easydr(data             = larsson,
+easydr.object <- easydr(data             = ma$Larsson_2011,
                         sm               = "RR",
                         shape            = "rcs",
                         knots            = c(0.25, 0.50, 0.75),
@@ -570,7 +543,8 @@ Discacciati and colleagues proposed for exactly this purpose
 #| fig-width: 11
 #| fig-height: 4.6
 #| out-width: 100%
-easydr_residual(easydr.object, shapes = c("rcs", "quadratic", "linear"))
+easydr_residual(easydr.object,
+                shapes = c("rcs", "quadratic", "linear"))
 ```
 
 The results paragraph reads the three panels in turn:
@@ -612,8 +586,8 @@ the aripiprazole curve like this:
 
 Crippa, 2016; Dose-response meta-analysis of differences in means;
 10.1186/s12874-016-0189-0. Results text, verbatim; their Figure 2 is the
-published curve. Let us refit it from the `Crippa_2016_aripiprazole` sheet, the same five trials, with the
-knots the paper used: 0, 10 and 30 mg/day, the 10th, 50th and 90th percentiles
+published curve. Let us refit it from the `Crippa_2016_aripiprazole` sheet, the same five
+trials, with the knots the paper used: 0, 10 and 30 mg/day, the 10th, 50th and 90th percentiles
 of the doses.
 
 ```{r}
@@ -621,12 +595,16 @@ of the doses.
 #| fig-cap: "Figure 3: the aripiprazole curve of Crippa and Orsini (2016) refitted with easyDR, mean difference in PANSS change, restricted cubic spline."
 #| fig-width: 7
 #| fig-height: 4.6
-aripip <- ma$Crippa_2016_aripiprazole
+easydr.object.ari <- easydr(data      = ma$Crippa_2016_aripiprazole,
+                            sm        = "MD",
+                            shape     = "rcs",
+                            knots     = c(0, 10, 30),
+                            dose.unit = "mg/day")
 
-ari_fit <- easydr(aripip, sm = "MD", shape = "rcs", knots = c(0, 10, 30),
-                  dose.unit = "mg/day")
-
-easydr_curve(ari_fit, main = FALSE, result = FALSE, studies = TRUE)
+easydr_curve(easydr.object.ari,
+             main    = FALSE,
+             result  = FALSE,
+             studies = TRUE)
 ```
 
 Their paragraph reads the maximum and the target doses. We recommend adding
@@ -635,7 +613,7 @@ percentiles of the doses in the trials, opening with the test for the overall
 association:
 
 ```{r}
-easydr_table(ari_fit)
+easydr_table(easydr.object.ari)
 ```
 
 > _Aripiprazole dose was associated with the mean change in PANSS score (Wald
@@ -679,28 +657,31 @@ Crippa, 2018; Red and processed meat consumption and risk of bladder cancer:
 a dose-response meta-analysis of epidemiological studies;
 10.1007/s00394-016-1356-0. Results text, verbatim. Their Figure 2 is the
 published forest. Let us refit it from the `Crippa_2018_redmeat` sheet of
-the class workbook, the same 13 studies in the paper's order. Five studies give no counts per category, so they keep
+the class workbook, the same 13 studies in the paper's order, cohorts first.
+Five studies give no counts per category, so they keep
 independent contrasts, and the authors used the DerSimonian and Laird
 estimator (`method.tau = "mm"`).
 
 ![The first rows of the `Crippa_2018_redmeat` sheet.](images/sheet-redmeat-head.png){#fig-sheet-redmeat}
 
 ```{r}
-red <- ma$Crippa_2018_redmeat
-# Cohorts first, as in the paper
-red$design <- factor(red$design, c("Cohort", "Case-control"))
-```
-
-```{r}
 #| label: fig-forest
 #| fig-cap: "Figure 4: the forest of Crippa and colleagues (2018) refitted with easyDR, 13 studies, per 100 g/day of red meat, by design."
-#| fig-width: 10
-#| fig-height: 7
-red_fit <- easydr(red, sm = "RR", shape = "linear", dose.unit = "g/day",
-                  method.tau = "mm", subgroup = "design")
+#| fig-width: 9.8
+#| fig-height: 8.2
+#| out-width: 100%
+easydr.object.red <- easydr(data       = ma$Crippa_2018_redmeat,
+                            sm         = "RR",
+                            shape      = "linear",
+                            dose.unit  = "g/day",
+                            method.tau = "mm",
+                            subgroup   = "design")
 
-easydr_forest(red_fit, increment = 100, subgroup = TRUE,
-              main = FALSE, columns = FALSE)
+easydr_forest(easydr.object.red,
+              increment = 100,
+              subgroup  = TRUE,
+              main      = FALSE,
+              columns   = FALSE)
 ```
 
 We see every study, both subtotals and the overall estimate of the published
@@ -718,8 +699,13 @@ as an optional figure. Let us fit it to the same five aripiprazole trials.
 #| fig-cap: "Figure 6 (optional): the five aripiprazole trials fitted with an Emax model, with ED50, ED80 and ED max printed in the panel."
 #| fig-width: 7
 #| fig-height: 5
-ari_emax <- easydr(aripip, sm = "MD", shape = "emax", dose.unit = "mg/day")
-easydr_curve(ari_emax, main = FALSE)
+easydr.object.emax <- easydr(data      = ma$Crippa_2016_aripiprazole,
+                             sm        = "MD",
+                             shape     = "emax",
+                             dose.unit = "mg/day")
+
+easydr_curve(easydr.object.emax,
+             main = FALSE)
 ```
 
 > _An Emax model, which lets the effect rise to a ceiling, was fitted to the
@@ -744,7 +730,7 @@ The fifth figure, optional, draws one curve per subgroup over the overall
 fit. Crippa and colleagues pooled coffee and all-cause mortality. The paper
 is not open access, so its figure is not shown here, yet the data are in the
 `Crippa_2014_mortality` sheet: 22 studies with cases and participants, and the
-sex each estimate refers to.
+sex each estimate refers to, women first, then men, then both together.
 
 > _The largest risk reductions were observed for 4 cups/day for all-cause
 > mortality (16%, 95% confidence interval: 13, 18)._ **(1)** _Stratified by
@@ -764,22 +750,25 @@ second is written from our refit of the authors' data, which follows.
 ![The first rows of the `Crippa_2014_mortality` sheet.](images/sheet-coffeemort-head.png){#fig-sheet-coffeemort}
 
 ```{r}
-coffee <- ma$Crippa_2014_mortality
-coffee$sex <- factor(coffee$sex, c("Women", "Men", "Women and men"))
-```
-
-```{r}
 #| label: fig-subgroup
 #| fig-cap: "Figure 5: coffee and all-cause mortality by sex, refitted from the data of Crippa and colleagues (2014), relative risk at 4 against 0 cups/day."
 #| fig-width: 8
 #| fig-height: 6
-coffee_sex <- easydr(coffee, sm = "RR", shape = "rcs",
-                     knots = c(0.5, 2, 4.5), method.tau = "mm",
-                     overall.per.unit = FALSE, result.at = c(4, 0),
-                     dose.unit = "cups/day", subgroup = "sex")
+easydr.object.sex <- easydr(data             = ma$Crippa_2014_mortality,
+                            sm               = "RR",
+                            shape            = "rcs",
+                            knots            = c(0.5, 2, 4.5),
+                            method.tau       = "mm",
+                            overall.per.unit = FALSE,
+                            result.at        = c(4, 0),
+                            dose.unit        = "cups/day",
+                            subgroup         = "sex")
 
-easydr_curve(coffee_sex, main = FALSE, result = TRUE,
-             table = "horizontal", results.table = 4)
+easydr_curve(easydr.object.sex,
+             main          = FALSE,
+             result        = TRUE,
+             table         = "horizontal",
+             results.table = 4)
 ```
 
 We see the overall relative risk at 4 cups/day, 0.84 (0.82, 0.87), which is
@@ -818,12 +807,17 @@ knot sets of the paper.
 #| fig-cap: "Supplementary Figure S1: the aripiprazole spline refitted with the eight knot sets of Crippa and Orsini (2016), Figure 3, left panel."
 #| fig-width: 7
 #| fig-height: 5
-easydr_knot_sensitivity(ari_fit,
-                        sets = list(c(0, 0.5, 18.75), c(0, 0.5, 30),
-                                    c(0, 10, 18.75),  c(0, 10, 30),
-                                    c(0, 18.75, 30),  c(0.5, 10, 18.75),
-                                    c(0.5, 10, 30),   c(0.5, 18.75, 30)),
-                        result = FALSE, main = FALSE)
+easydr_knot_sensitivity(easydr.object.ari,
+                        sets   = list(c(0, 0.5, 18.75),
+                                      c(0, 0.5, 30),
+                                      c(0, 10, 18.75),
+                                      c(0, 10, 30),
+                                      c(0, 18.75, 30),
+                                      c(0.5, 10, 18.75),
+                                      c(0.5, 10, 30),
+                                      c(0.5, 18.75, 30)),
+                        result = FALSE,
+                        main   = FALSE)
 ```
 
 The right panel compares the spline with the other shapes.
@@ -833,9 +827,10 @@ The right panel compares the spline with the other shapes.
 #| fig-cap: "The aripiprazole spline against a fractional polynomial, a hyperbolic Emax and a quadratic, Crippa and Orsini (2016), Figure 3, right panel."
 #| fig-width: 7
 #| fig-height: 5
-easydr_compare_shapes(ari_fit,
+easydr_compare_shapes(easydr.object.ari,
                       shapes = c("rcs", "fp", "hyperbolic_emax", "quadratic"),
-                      result = FALSE, main = FALSE)
+                      result = FALSE,
+                      main   = FALSE)
 ```
 
 We see the knot sets lying together up to 20 mg/day, which says the curve is
@@ -858,14 +853,27 @@ Let us fit the spline both ways.
 #| layout-ncol: 2
 #| fig-width: 7.2
 #| fig-height: 7
-larsson2 <- as.data.frame(readxl::read_excel("data/easydr-data.xlsx",
-                                             sheet = "Larsson_2011_2levels"))
-fit2 <- easydr(larsson2, sm = "RR", shape = "rcs", knots = c(0.25, 0.50, 0.75),
-               dose.unit = "cups/day", proc = "2stage")
-fit1 <- easydr(larsson2, sm = "RR", shape = "rcs", knots = c(0.25, 0.50, 0.75),
-               dose.unit = "cups/day", proc = "1stage")
-easydr_curve(fit2, main = "Two-stage", xmax = TRUE)
-easydr_curve(fit1, main = "One-stage", xmax = TRUE)
+easydr.object.2stage <- easydr(data      = ma$Larsson_2011_2levels,
+                               sm        = "RR",
+                               shape     = "rcs",
+                               knots     = c(0.25, 0.50, 0.75),
+                               dose.unit = "cups/day",
+                               proc      = "2stage")
+
+easydr.object.1stage <- easydr(data      = ma$Larsson_2011_2levels,
+                               sm        = "RR",
+                               shape     = "rcs",
+                               knots     = c(0.25, 0.50, 0.75),
+                               dose.unit = "cups/day",
+                               proc      = "1stage")
+
+easydr_curve(easydr.object.2stage,
+             main = "Two-stage",
+             xmax = TRUE)
+
+easydr_curve(easydr.object.1stage,
+             main = "One-stage",
+             xmax = TRUE)
 ```
 
 > _Three cohorts reported only two categories of coffee consumption, so the

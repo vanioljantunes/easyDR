@@ -94,14 +94,20 @@ category of each study. Let us look at the two layouts the class uses, a
 binary outcome first.
 
 ```{r}
-head(ma$Larsson_2011, 8)
+#| eval: false
+View(ma$Larsson_2011)
 ```
+
+![`View(ma$Larsson_2011)` in RStudio.](images/view-larsson.png){#fig-view-larsson-4}
 
 And a continuous outcome:
 
 ```{r}
-head(ma$Crippa_2016_aripiprazole, 8)
+#| eval: false
+View(ma$Crippa_2016_aripiprazole)
 ```
+
+![`View(ma$Crippa_2016_aripiprazole)` in RStudio.](images/view-aripiprazole.png){#fig-view-aripiprazole-4}
 
 Each column has one job:
 
@@ -327,17 +333,21 @@ matrix, which also works when a study used a different reference category.
 
 easyDR calls dosresmeta, which does this reconstruction. Let us call the same
 routine directly on one study of the coffee table, Bidel 2006, and look at the
-matrix.
+matrix. The `Bidel_2006` sheet holds its four rows with two columns worked out
+in Excel: the log relative risk, `logrr` = `LN(TE)`, and its variance,
+`v` = `((LN(upper) - LN(lower)) / 3.92)^2`.
 
 ```{r}
 #| label: tbl-covmat
 #| tbl-cap: "The rebuilt covariance matrix of the three non-reference categories of Bidel 2006, from the published effects and the printed cases and person-time."
-bidel <- subset(ma$Larsson_2011, studlab == "Bidel 2006")
-bidel$logrr <- log(bidel$TE)
-bidel$se <- (log(bidel$upper) - log(bidel$lower)) / (2 * qnorm(0.975))
+V <- covar.logrr(cases      = event,
+                 n          = n,
+                 y          = logrr,
+                 v          = v,
+                 type       = "ir",
+                 data       = ma$Bidel_2006,
+                 covariance = "gl")
 
-V <- covar.logrr(cases = event, n = n, y = logrr, v = se^2,
-                 type = "ir", data = bidel, covariance = "gl")
 round(V, 4)
 ```
 
@@ -891,7 +901,9 @@ What the curve tells us is a set of **target doses**, and
 `easydr_target_dose()` reads them off.
 
 ```{r}
-easydr_target_dose(easydr.object.emax, B = 200, seed = 1)
+easydr_target_dose(easydr.object.emax,
+                   B    = 200,
+                   seed = 1)
 ```
 
 The class reads an ED50 of 1.88 mg/day, the dose reaching half of the
@@ -1236,8 +1248,8 @@ deviance and non-linearity tests. Let us draw it for all the studies first.
 ```{r}
 #| label: fig-forest
 #| fig-cap: "Forest plot of the 16 coffee and stroke studies, each row a trend per 1 cup/day increase."
-#| fig-width: 9
-#| fig-height: 6.4
+#| fig-width: 9.3
+#| fig-height: 6.3
 #| out-width: 100%
 easydr.object.forest <- easydr(data             = ma$Larsson_2011,
                                sm               = "RR",
@@ -1255,8 +1267,8 @@ And once more with the studies split by `nordic`:
 ```{r}
 #| label: fig-forest-subgroup
 #| fig-cap: "The same forest plot by region, with a subtotal and its tests for each level and the overall result at the foot."
-#| fig-width: 9
-#| fig-height: 7.6
+#| fig-width: 9.8
+#| fig-height: 9.2
 #| out-width: 100%
 easydr.object.forest.nordic <- easydr(data             = ma$Larsson_2011,
                                       sm               = "RR",
