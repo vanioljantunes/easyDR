@@ -42,13 +42,26 @@ A dose-response analysis estimates the effect across levels of an exposure,
 not between two groups. Three short statements carry the idea, and we will
 use them throughout the book.
 
-- **The question.** How does [outcome] change as [dose variable] increases?
-  It is a question about change along the dose, not about whether two
-  variables are correlated.
-- **The method.** We fit a regression curve to the effects of the different
-  doses of [dose variable] on [outcome].
-- **The answer.** The shape of the curve tells us whether the association is
-  positive or negative, and whether the effect peaks or flattens.
+::: {.qma}
+::: {.qma-card .qma-q}
+[1 · The question]{.qma-label}
+
+How does [outcome] change as [dose variable] increases? It is a question about
+change along the dose, not about whether two variables are correlated.
+:::
+::: {.qma-card .qma-m}
+[2 · The method]{.qma-label}
+
+We fit a regression curve to the effects of the different doses of [dose
+variable] on [outcome].
+:::
+::: {.qma-card .qma-a}
+[3 · The answer]{.qma-label}
+
+The shape of the curve tells us whether the association is positive or
+negative, and whether the effect peaks or flattens.
+:::
+:::
 
 Let us see the three on a real curve. @crippa2016 used five trials of
 aripiprazole, each reporting the mean change in a symptom score at several

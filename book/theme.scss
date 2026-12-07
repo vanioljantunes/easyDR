@@ -522,20 +522,28 @@ $hl-c5: #3f8f3f; $hl-c5-bg: #e3f2e3;
 .checklist-blocks .cl-block > ol { columns: 2; column-gap: 28px; margin-top: 8px; margin-bottom: 12px; font-size: 16px; }
 .checklist-blocks .cl-block > ol li { break-inside: avoid; }
 
-// ---- justified body text, per chapter -------------------------------------
-// A chapter opts in with `body-classes: justify-text` in its front matter.
-// Prose only: tables, captions, code and the PROSPERO boxes keep their own
-// alignment.
-body.justify-text main.content > p,
-body.justify-text main.content > section p,
-body.justify-text main.content li,
-body.justify-text .callout-body-container p,
-body.justify-text .pkey .k-item p {
+// ---- justified body text, every chapter ----------------------------------
+// Prose only: tables, captions, code and the short text inside cards and
+// diagrams keep left alignment, where justified gaps would open wide.
+main.content > p,
+main.content > section p,
+main.content li,
+.callout-body-container p,
+.pkey .k-item p {
   text-align: justify;
   hyphens: auto;
 }
-body.justify-text figcaption p,
-body.justify-text .pform p { text-align: left; hyphens: manual; }
+main.content figcaption p,
+main.content .pform p,
+main.content .qma p,
+main.content .shape-grid p,
+main.content .shape-cards p,
+main.content .prisma p,
+main.content .timeline p,
+main.content .timeline li,
+main.content .checklist-blocks li,
+main.content table p,
+main.content table li { text-align: left; hyphens: manual; }
 
 // ---- section bars --------------------------------------------------------
 // The current subsection stays pinned above the reading column, and the next
@@ -631,6 +639,65 @@ body.justify-text .pform p { text-align: left; hyphens: manual; }
 }
 .prisma .pr-final { font-weight: 600; background: #dfeaf4; }
 #fig-prisma > p:last-child, #fig-prisma .figure-caption { font-size: 0.9rem; color: #5a6b7d; }
+
+// ---- question, method, answer (chapter 1) ---------------------------------
+// Three containers in reading order, coloured like the PROSPERO blocks.
+.qma {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin: 1rem 0 1.4rem;
+  @media (max-width: 760px) { grid-template-columns: 1fr; }
+}
+.qma .qma-card {
+  border: 1px solid #d7dde5;
+  border-top: 5px solid var(--qma, #277db0);
+  border-radius: 6px;
+  background: #fff;
+  padding: 10px 14px 12px;
+  p { margin: 0.35rem 0 0; font-size: 0.95rem; line-height: 1.45; }
+  p:first-child { margin-top: 0; }
+}
+.qma .qma-q { --qma: #2a9d8f; }
+.qma .qma-m { --qma: #c98a12; }
+.qma .qma-a { --qma: #5b4fb0; }
+.qma .qma-label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--qma, #277db0);
+}
+
+// ---- shape argument as a grid of curves (chapter 4) -----------------------
+.shape-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+  margin: 1rem 0 1.4rem;
+  @media (max-width: 700px) { grid-template-columns: 1fr; }
+}
+.shape-grid .sg-card {
+  border: 1px solid #d7dde5;
+  border-top: 4px solid #277db0;
+  border-radius: 6px;
+  background: #fff;
+  padding: 8px 12px 12px;
+  p { margin: 0; }
+  img { width: 100%; display: block; margin-bottom: 6px; }
+  figure, .quarto-figure { margin: 0; }
+}
+.shape-grid .sg-name code { font-weight: 700; font-size: 0.95rem; }
+.shape-grid .sg-family {
+  margin-left: 6px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #5a6b7d;
+}
+.shape-grid .sg-cost { display: block; margin-top: 2px; font-size: 0.85rem; color: #277db0; font-weight: 600; }
+.shape-grid .sg-when { display: block; margin-top: 4px; font-size: 0.92rem; line-height: 1.4; color: #1F2A44; }
 
 // ---- four shapes, four stories (chapter 1) --------------------------------
 .shape-cards {

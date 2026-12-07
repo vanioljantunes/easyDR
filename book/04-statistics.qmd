@@ -645,21 +645,61 @@ Crippa, 2019; 10.1177/0962280218773122
 the two-stage approach, a shape with $k$ terms needs at least $k + 1$ doses in
 each study, the reference dose included. So 1 term needs 2 doses per study,
 2 terms need 3, and 3 terms need 4. The one-stage model can keep studies with
-fewer.
+fewer. Each card shows the shape fitted to the 16 coffee and stroke studies.
 
-| `shape` | Family | Terms | Doses per study | Fit it when |
-|:---|:---|:---|:---|:---|
-| `"linear"` | straight line | 1 | 2 | the protocol says the effect changes at a constant rate per unit of dose |
-| `"log"` | straight line | 1 | 2 | equal multiples of dose matter rather than equal increments |
-| `"fp"` | one bend | 1 or 2 | 2 or 3 | the shape should be chosen from a defined family rather than imposed |
-| `"rcs"` | one bend | 2 (3 knots) | 3 | a bend is expected but its position is not known in advance |
-| `"quadratic"` | flexible | 2 | 3 | a single turning point is expected, such as a J shape |
-| `"cubic"` | flexible | 3 | 4 | two turning points are plausible and the data has the levels to carry them |
-| `"hyperbolic_emax"` | saturating | 1, ED50 profiled | 3 | the effect rises to a ceiling with the steepness fixed at 1 |
-| `"emax"` | saturating | 1 + steepness | 3 | the same, with the steepness estimated |
+::: {.shape-grid}
+::: {.sg-card}
+![](images/shape-linear.png){fig-alt="The linear curve fitted to the coffee and stroke studies."}
+[`"linear"`]{.sg-name} [Straight line]{.sg-family}
+[1 term · 2 doses per study]{.sg-cost}
+[The protocol says the effect changes at a constant rate per unit of dose.]{.sg-when}
+:::
+::: {.sg-card}
+![](images/shape-log.png){fig-alt="The log curve fitted to the coffee and stroke studies."}
+[`"log"`]{.sg-name} [Straight line]{.sg-family}
+[1 term · 2 doses per study]{.sg-cost}
+[Equal multiples of dose matter rather than equal increments.]{.sg-when}
+:::
+::: {.sg-card}
+![](images/shape-fp.png){fig-alt="The fp curve fitted to the coffee and stroke studies."}
+[`"fp"`]{.sg-name} [One bend]{.sg-family}
+[1 or 2 terms · 2 or 3 doses per study]{.sg-cost}
+[The shape should be chosen from a defined family rather than imposed.]{.sg-when}
+:::
+::: {.sg-card}
+![](images/shape-rcs.png){fig-alt="The rcs curve fitted to the coffee and stroke studies."}
+[`"rcs"`]{.sg-name} [One bend]{.sg-family}
+[2 terms (3 knots) · 3 doses per study]{.sg-cost}
+[A bend is expected but its position is not known in advance.]{.sg-when}
+:::
+::: {.sg-card}
+![](images/shape-quadratic.png){fig-alt="The quadratic curve fitted to the coffee and stroke studies."}
+[`"quadratic"`]{.sg-name} [Flexible]{.sg-family}
+[2 terms · 3 doses per study]{.sg-cost}
+[A single turning point is expected, such as a J shape.]{.sg-when}
+:::
+::: {.sg-card}
+![](images/shape-cubic.png){fig-alt="The cubic curve fitted to the coffee and stroke studies."}
+[`"cubic"`]{.sg-name} [Flexible]{.sg-family}
+[3 terms · 4 doses per study]{.sg-cost}
+[Two turning points are plausible and the data has the levels to carry them.]{.sg-when}
+:::
+::: {.sg-card}
+![](images/shape-hyperbolic_emax.png){fig-alt="The hyperbolic_emax curve fitted to the coffee and stroke studies."}
+[`"hyperbolic_emax"`]{.sg-name} [Saturating]{.sg-family}
+[1 term, ED50 profiled · 3 doses per study]{.sg-cost}
+[The effect rises to a ceiling with the steepness fixed at 1.]{.sg-when}
+:::
+::: {.sg-card}
+![](images/shape-emax.png){fig-alt="The emax curve fitted to the coffee and stroke studies."}
+[`"emax"`]{.sg-name} [Saturating]{.sg-family}
+[1 term + steepness · 3 doses per study]{.sg-cost}
+[The same, with the steepness estimated.]{.sg-when}
+:::
+:::
 
 The linear, rcs and fp shapes are the ones most often used and recommended in
-dose-response meta-analysis. Two rows need a word. `hyperbolic_emax` has one
+dose-response meta-analysis. Two cards need a word. `hyperbolic_emax` has one
 term, yet easyDR asks for 3 doses per study, because the ED50 it searches for
 counts as a parameter. And `emax` needs 4 doses per study once the ED50 is
 also estimated.
